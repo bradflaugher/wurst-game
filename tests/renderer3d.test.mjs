@@ -107,7 +107,7 @@ test('the renderer builds separate cooked faces and fits the Footlong overhang',
         const mesh = meshes[side];
         mesh.geometry.computeBoundingBox();
         const { min, max } = mesh.geometry.boundingBox;
-        assert.ok(side === 'top' ? min.y > -1e-6 && max.y > 0.2 : max.y < 1e-6 && min.y < -0.2);
+        assert.ok(side === 'top' ? min.y > -1e-6 && max.y > 0.15 : max.y < 1e-6 && min.y < -0.15);
         assert.strictEqual(mesh.material, renderer.sausageMats[segments[i][side]]);
       }
     }

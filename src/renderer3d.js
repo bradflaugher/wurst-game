@@ -70,39 +70,78 @@ export const THEMES = {
 
 export const THEME_ORDER = ['cove', 'biergarten', 'frost'];
 
-function makeSausageTexture(cookState) {
+const SAUSAGE_PALETTES = {
+  1: { // Little Weenie / Cocktail Smokie: warm rosy-coral -> glazed mahogany
+    rawBase: '#df7666',
+    rawLight: 'rgba(255, 224, 210, 0.38)',
+    rawDark: 'rgba(155, 58, 44, 0.28)',
+    herbs: null,
+    cookedEdge: '#b84b1e',
+    cookedMid: '#9d3b15',
+    stripe: '#421606',
+  },
+  2: { // Chubby Classic Bratwurst: creamy herb-flecked -> golden amber
+    rawBase: '#e8b39a',
+    rawLight: 'rgba(255, 240, 228, 0.42)',
+    rawDark: 'rgba(176, 118, 92, 0.24)',
+    herbs: 'rgba(62, 92, 54, 0.48)',
+    cookedEdge: '#ce7c2e',
+    cookedMid: '#b6611e',
+    stripe: '#4d2209',
+  },
+  3: { // Skinny Footlong Hot Dog: bright ballpark coral-red -> smoky charred red
+    rawBase: '#e26752',
+    rawLight: 'rgba(255, 206, 194, 0.30)',
+    rawDark: 'rgba(165, 52, 38, 0.22)',
+    herbs: null,
+    cookedEdge: '#be421c',
+    cookedMid: '#a53114',
+    stripe: '#3f1306',
+  },
+};
+
+function makeSausageTexture(cookState, variant = 2) {
+  const pal = SAUSAGE_PALETTES[variant] || SAUSAGE_PALETTES[2];
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext('2d');
 
   if (cookState === RAW) {
-    ctx.fillStyle = '#ea8d85';
+    ctx.fillStyle = pal.rawBase;
     ctx.fillRect(0, 0, 128, 128);
     // Subtle natural sausage casing flecks
-    ctx.fillStyle = 'rgba(255, 224, 218, 0.35)';
+    ctx.fillStyle = pal.rawLight;
     for (let i = 0; i < 36; i++) {
       const x = (i * 37) % 128;
       const y = (i * 53) % 128;
       ctx.fillRect(x, y, 4, 3);
     }
-    ctx.fillStyle = 'rgba(180, 78, 70, 0.22)';
+    ctx.fillStyle = pal.rawDark;
     for (let i = 0; i < 24; i++) {
       const x = (i * 47 + 19) % 128;
       const y = (i * 29 + 11) % 128;
       ctx.fillRect(x, y, 3, 3);
     }
+    if (pal.herbs) {
+      ctx.fillStyle = pal.herbs;
+      for (let i = 0; i < 22; i++) {
+        const x = (i * 59 + 7) % 124;
+        const y = (i * 43 + 13) % 124;
+        ctx.fillRect(x, y, 3, 2);
+      }
+    }
   } else if (cookState === COOKED) {
-    // Rich golden-brown seared skin
+    // Rich seared skin
     const grad = ctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, '#c66a28');
-    grad.addColorStop(0.5, '#b1531c');
-    grad.addColorStop(1, '#c66a28');
+    grad.addColorStop(0, pal.cookedEdge);
+    grad.addColorStop(0.5, pal.cookedMid);
+    grad.addColorStop(1, pal.cookedEdge);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
 
     // Crisp dark seared grill stripes!
-    ctx.fillStyle = '#4a1e09';
+    ctx.fillStyle = pal.stripe;
     for (let y = 16; y < 128; y += 30) {
       ctx.beginPath();
       ctx.roundRect(0, y, 128, 9, 4);
@@ -165,24 +204,29 @@ export class WurstRenderer {
     this.cameraFocus = new THREE.Vector3(0, 0.4, 0);
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // Shared sausage materials
-    this.sausageMats = {
-      [RAW]: new THREE.MeshStandardMaterial({
-        map: makeSausageTexture(RAW),
-        roughness: 0.42,
-        metalness: 0.04,
-      }),
-      [COOKED]: new THREE.MeshStandardMaterial({
-        map: makeSausageTexture(COOKED),
-        roughness: 0.36,
-        metalness: 0.08,
-      }),
-      [BURNT]: new THREE.MeshStandardMaterial({
-        map: makeSausageTexture(BURNT),
-        roughness: 0.88,
-        metalness: 0.05,
-      }),
-    };
+    // Shared burnt material + distinct raw/cooked materials per sausage variety (1=Weenie, 2=Chubby Brat, 3=Skinny Footlong)
+    const burntMat = new THREE.MeshStandardMaterial({
+      map: makeSausageTexture(BURNT, 2),
+      roughness: 0.88,
+      metalness: 0.05,
+    });
+    this.sausageMatsByLen = {};
+    for (const len of [1, 2, 3]) {
+      this.sausageMatsByLen[len] = {
+        [RAW]: new THREE.MeshStandardMaterial({
+          map: makeSausageTexture(RAW, len),
+          roughness: len === 3 ? 0.36 : 0.48,
+          metalness: 0.04,
+        }),
+        [COOKED]: new THREE.MeshStandardMaterial({
+          map: makeSausageTexture(COOKED, len),
+          roughness: len === 3 ? 0.28 : 0.36,
+          metalness: 0.08,
+        }),
+        [BURNT]: burntMat,
+      };
+    }
+    this.sausageMats = this.sausageMatsByLen[2];
 
     // Groups
     this.worldGroup = new THREE.Group();
@@ -693,27 +737,31 @@ export class WurstRenderer {
     if (s.orient === 'V') root.rotation.y = -Math.PI / 2;
 
     const length = s.segments.length;
-    const radius = length === 1 ? 0.28 : 0.24;
+    const mats = this.sausageMatsByLen?.[length] || this.sausageMats;
+    // Distinct silhouettes: 1 = cute stubby weenie, 2 = chubby classic bratwurst, 3 = sleek skinny footlong hot dog
+    const radius = length === 1 ? 0.22 : length === 2 ? 0.305 : 0.18;
+    const endCap = length === 1 ? 0.36 : length === 2 ? 0.44 : 0.46;
+    const joinRadius = length === 3 ? radius * 0.92 : 0.13;
     const casing = new THREE.MeshStandardMaterial({ color: 0x713429, roughness: 0.78 });
     const segments = s.segments.map((_, i) => {
       const offset = i - (length - 1) / 2;
       const roundLeft = i === 0;
       const roundRight = i === length - 1;
       const profile = [
-        [roundLeft ? 0 : 0.11, roundLeft ? -0.42 : -0.5],
-        [radius * 0.58, roundLeft ? -0.38 : -0.46],
-        [radius * 0.88, roundLeft ? -0.28 : -0.39],
+        [roundLeft ? 0 : joinRadius, roundLeft ? -endCap : -0.5],
+        [roundLeft ? radius * 0.62 : radius * 0.96, roundLeft ? -(endCap - 0.04) : -0.47],
+        [roundLeft ? radius * 0.90 : radius, roundLeft ? -(endCap - 0.13) : -0.40],
         [radius, -0.14],
         [radius, 0.14],
-        [radius * 0.88, roundRight ? 0.28 : 0.39],
-        [radius * 0.58, roundRight ? 0.38 : 0.46],
-        [roundRight ? 0 : 0.11, roundRight ? 0.42 : 0.5],
+        [roundRight ? radius * 0.90 : radius, roundRight ? (endCap - 0.13) : 0.40],
+        [roundRight ? radius * 0.62 : radius * 0.96, roundRight ? (endCap - 0.04) : 0.47],
+        [roundRight ? 0 : joinRadius, roundRight ? endCap : 0.5],
       ].map(([r, x]) => new THREE.Vector2(r, x));
 
       const makeSide = (angle) => {
         const geometry = new THREE.LatheGeometry(profile, 16, angle, Math.PI);
         geometry.rotateZ(-Math.PI / 2);
-        const mesh = new THREE.Mesh(geometry, this.sausageMats[RAW]);
+        const mesh = new THREE.Mesh(geometry, mats[RAW]);
         mesh.position.x = offset;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
@@ -724,28 +772,37 @@ export class WurstRenderer {
     });
 
     if (length === 1) {
-      const knotGeometry = new THREE.SphereGeometry(0.07, 10, 6);
-      const tieGeometry = new THREE.TorusGeometry(0.045, 0.013, 6, 12);
+      // Cute pinched weenie casing knots on both ends
+      const knotGeometry = new THREE.SphereGeometry(0.062, 10, 6);
+      const tieGeometry = new THREE.TorusGeometry(0.04, 0.012, 6, 12);
       for (const side of [-1, 1]) {
-        const knot = new THREE.Mesh(knotGeometry, this.sausageMats[RAW]);
-        knot.position.x = side * 0.43;
+        const knot = new THREE.Mesh(knotGeometry, mats[RAW]);
+        knot.position.x = side * (endCap + 0.025);
         knot.scale.set(0.75, 1, 1);
         const tie = new THREE.Mesh(tieGeometry, casing);
-        tie.position.x = side * 0.405;
+        tie.position.x = side * (endCap - 0.005);
         tie.rotation.y = Math.PI / 2;
         pivot.add(knot, tie);
       }
+    } else if (length === 2) {
+      // Classic butcher's twist ring in the middle of the chubby bratwurst
+      const bandGeometry = new THREE.TorusGeometry(joinRadius, 0.028, 8, 16);
+      const band = new THREE.Mesh(bandGeometry, casing);
+      band.position.x = 0;
+      band.rotation.y = Math.PI / 2;
+      pivot.add(band);
     } else {
-      const bandGeometry = new THREE.TorusGeometry(0.11, 0.025, 8, 16);
+      // Sleek footlong hot dog: subtle sear-divider rings so the 3 thirds read clearly without breaking the sleek silhouette
+      const seamGeometry = new THREE.TorusGeometry(joinRadius, 0.011, 6, 16);
       for (let i = 1; i < length; i++) {
-        const band = new THREE.Mesh(bandGeometry, casing);
-        band.position.x = i - length / 2;
-        band.rotation.y = Math.PI / 2;
-        pivot.add(band);
+        const seam = new THREE.Mesh(seamGeometry, casing);
+        seam.position.x = i - length / 2;
+        seam.rotation.y = Math.PI / 2;
+        pivot.add(seam);
       }
     }
 
-    const entry = { root, pivot, segments, radius, casing };
+    const entry = { root, pivot, segments, radius, casing, mats };
     this._positionSausageImmediate(entry, s);
     return entry;
   }
@@ -762,9 +819,10 @@ export class WurstRenderer {
     entry.root.position.copy(pos);
     entry.root.position.y = s.splashed ? -0.65 : entry.radius;
     entry.pivot.quaternion.identity();
+    const mats = entry.mats || this.sausageMats;
     for (const [i, meshes] of entry.segments.entries()) {
-      meshes.top.material = this.sausageMats[s.segments[i].top];
-      meshes.bottom.material = this.sausageMats[s.segments[i].bottom];
+      meshes.top.material = mats[s.segments[i].top];
+      meshes.bottom.material = mats[s.segments[i].bottom];
     }
   }
 
