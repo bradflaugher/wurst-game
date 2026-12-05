@@ -470,7 +470,7 @@ function onVictory() {
   const moves = currentState.moves;
   const par = currentLevel.par;
   let medal = 'Golden Griller';
-  if (moves <= par) medal = '★ Par Master ★';
+  if (moves <= par) medal = 'Master Griller';
   else if (moves <= par + 4) medal = 'Sizzle Chef';
 
   $('vic-title').textContent = mode === 'daily' ? `Daily Grill ${dailyDate}` : 'Sizzling Perfection!';
@@ -494,7 +494,7 @@ function buildShareText() {
       ? `https://wurstgame.win/?daily=${dailyDate}`
       : `https://wurstgame.win/?seed=${encodeURIComponent(currentLevel.seed)}&diff=${encodeURIComponent(currentLevel.difficulty)}`;
   const header = mode === 'daily' ? `Wurst Game Daily ${dailyDate}` : `Wurst Game (${$('hud-diff').textContent})`;
-  return `${header}\n🌭 Seared in ${moves} moves (Par ${par}) · 🔥 Streak ${save.streak}\n${url}`;
+  return `${header}\n🌭 Seared in ${moves} moves (Target ${par}) · 🔥 Streak ${save.streak}\n${url}`;
 }
 
 async function copyToClipboard(text, okMsg = 'Copied to clipboard!') {
@@ -515,8 +515,16 @@ function stopHeldMove(source) {
 
 function startHeldMove(dir, source, button) {
   stopHeldMove();
-  const hold = { source, button, timer: null };
-  heldMove = hold;
+  heldMove = { source, button: null, timer: null };
+  setHeldDirection(heldMove, dir, button);
+}
+
+function setHeldDirection(hold, dir, button) {
+  clearTimeout(hold.timer);
+  hold.button?.classList.remove('is-pressed');
+  hold.button = button;
+  if (!dir) return;
+
   button?.classList.add('is-pressed');
   const repeat = () => {
     handleMoveScreenDir(dir);
@@ -611,23 +619,30 @@ function wireEvents() {
   $('btn-reset').addEventListener('click', handleReset);
   $('btn-next').addEventListener('click', handleNext);
 
-  // Pointer capture keeps quick swipes and releases reliable at the canvas edges.
-  $('mobile-dpad').querySelectorAll('.dpad-btn').forEach((btn) => {
-    btn.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || activeModal) return;
-      e.preventDefault();
-      btn.setPointerCapture(e.pointerId);
-      startHeldMove(btn.dataset.dir, e.pointerId, btn);
-    });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      btn.addEventListener(event, (e) => stopHeldMove(e.pointerId));
-    }
-    btn.addEventListener('click', (e) => {
-      if (e.detail === 0) handleMoveScreenDir(btn.dataset.dir);
-    });
-    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  const dpad = $('mobile-dpad');
+  dpad.addEventListener('pointerdown', (e) => {
+    const button = e.target.closest('.dpad-btn');
+    if (!button || !e.isPrimary || e.button !== 0 || activeModal) return;
+    e.preventDefault();
+    dpad.setPointerCapture(e.pointerId);
+    startHeldMove(button.dataset.dir, e.pointerId, button);
   });
+  dpad.addEventListener('pointermove', (e) => {
+    if (heldMove?.source !== e.pointerId) return;
+    // A captured event targets the pad, so hit-test for the key under the thumb.
+    const button = document.elementFromPoint(e.clientX, e.clientY)?.closest('.dpad-btn') ?? null;
+    if (button !== heldMove.button) setHeldDirection(heldMove, button?.dataset.dir, button);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    dpad.addEventListener(event, (e) => stopHeldMove(e.pointerId));
+  }
+  dpad.addEventListener('click', (e) => {
+    const button = e.target.closest('.dpad-btn');
+    if (button && e.detail === 0) handleMoveScreenDir(button.dataset.dir);
+  });
+  dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // Capture the full swipe and commit once it has a clear screen axis.
   let swipe = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0 || activeModal) return;
@@ -638,9 +653,12 @@ function wireEvents() {
     if (swipe?.id !== e.pointerId || swipe.handled) return;
     const dx = e.clientX - swipe.x;
     const dy = e.clientY - swipe.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    const x = Math.abs(dx);
+    const y = Math.abs(dy);
+    const major = Math.max(x, y);
+    if (major < 20 || major < 1.4 * Math.min(x, y)) return;
     swipe.handled = true;
-    const dir = Math.abs(dx) > Math.abs(dy)
+    const dir = x > y
       ? (dx > 0 ? 'right' : 'left')
       : (dy > 0 ? 'down' : 'up');
     handleMoveScreenDir(dir);
@@ -662,7 +680,8 @@ function wireEvents() {
   });
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (performance.now() - modalOpenedAt < 350) return;
+      const guard = activeModal?.id === 'modal-victory' ? 420 : 350;
+      if (performance.now() - modalOpenedAt < guard) return;
       closeModals();
     });
   });
