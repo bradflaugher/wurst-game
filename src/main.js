@@ -115,11 +115,13 @@ function hideToast() {
 
 // --- Modals ---
 const modalBackground = ['top-bar', 'stage', 'bottom-dock'].map($);
+let modalOpenedAt = 0;
 
 function openModal(id, fromGamepad = false) {
   closeModals();
   stopHeldMove();
   activeModal = $(id);
+  modalOpenedAt = performance.now();
   previousFocus = document.activeElement;
   modalBackground.forEach((region) => { region.inert = true; });
   activeModal.classList.remove('hidden');
@@ -631,10 +633,17 @@ function wireEvents() {
   }
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // Modal close buttons & scrim
-  $('scrim').addEventListener('click', closeModals);
+  // Modal close buttons & scrim (never dismiss Victory modal on accidental backdrop tap)
+  $('scrim').addEventListener('click', () => {
+    if (!activeModal || activeModal.id === 'modal-victory') return;
+    if (performance.now() - modalOpenedAt < 350) return;
+    closeModals();
+  });
   document.querySelectorAll('[data-close]').forEach((btn) => {
-    btn.addEventListener('click', closeModals);
+    btn.addEventListener('click', () => {
+      if (performance.now() - modalOpenedAt < 350) return;
+      closeModals();
+    });
   });
 
   // Difficulty modal actions
@@ -676,10 +685,19 @@ function wireEvents() {
   $('btn-play-daily').addEventListener('click', () => loadDailyLevel(todayDateString()));
   $('btn-share-daily').addEventListener('click', () => copyToClipboard(buildShareText(), 'Daily result copied!'));
 
-  // Victory modal actions
-  $('btn-vic-share').addEventListener('click', () => copyToClipboard(buildShareText(), 'Score copied!'));
-  $('btn-vic-replay').addEventListener('click', handleReset);
-  $('btn-vic-next').addEventListener('click', handleNext);
+  // Victory modal actions (guard against stray tap/swipe release right as modal appears)
+  $('btn-vic-share').addEventListener('click', () => {
+    if (performance.now() - modalOpenedAt < 420) return;
+    copyToClipboard(buildShareText(), 'Score copied!');
+  });
+  $('btn-vic-replay').addEventListener('click', () => {
+    if (performance.now() - modalOpenedAt < 420) return;
+    handleReset();
+  });
+  $('btn-vic-next').addEventListener('click', () => {
+    if (performance.now() - modalOpenedAt < 420) return;
+    handleNext();
+  });
 
   const shortcuts = {
     q: () => renderer.rotateCamera(-1),

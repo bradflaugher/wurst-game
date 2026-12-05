@@ -1,5 +1,11 @@
 # Wurst Game
 
+**[wurstgame.win](https://wurstgame.win/)**
+
+<p align="center">
+  <img src="docs/gameplay.gif" width="100%" alt="Wurst Game gameplay: a chunky 3D chef with an oversized toque and two-pronged BBQ fork rolling and sliding sausages across glowing charcoal grills on a floating island.">
+</p>
+
 A sizzling 3D island grilling puzzle inspired by *Stephen's Sausage Roll*, playable right in the browser at **[wurstgame.win](https://wurstgame.win)**.
 
 Zero build step, zero external network requests, vendored Three.js, procedural WebAudio sound effects, and an exact solver powering infinite guaranteed-solvable puzzles plus a Daily Grill Challenge.

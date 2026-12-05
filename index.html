@@ -32,6 +32,8 @@
   <meta name="twitter:description" content="Roll, flip, and butter-slide sausages on floating 3D islands to sear every side golden brown. Infinite verified puzzles + Daily Challenge.">
   <meta name="twitter:image" content="https://wurstgame.win/og-image.png">
   <meta name="twitter:image:alt" content="Wurst Game title card with a grilled sausage, glowing island grate, and pat of butter">
+  <link rel="preload" href="./src/fonts/playfair-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./src/fonts/eb-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -41,23 +43,21 @@
 
     <!-- Top HUD -->
     <header class="top-bar" id="top-bar">
-      <div class="top-row">
-        <div class="brand" aria-label="Wurst Game">
-          <span class="brand-mark" data-icon="sausage"></span>
-          <span class="brand-title">Wurst <b>Game</b></span>
-        </div>
-
-        <nav class="action-cluster" aria-label="Game menu">
-          <button id="btn-daily" class="icon-btn" title="Daily Grill Challenge" aria-label="Daily challenge"><span data-icon="daily"></span><span class="btn-lbl">Daily</span></button>
-          <button id="btn-difficulty" class="icon-btn" title="Difficulty &amp; Custom Grill" aria-label="Difficulty and custom"><span data-icon="levels"></span><span class="btn-lbl">Grill</span></button>
-          <button id="btn-hint" class="icon-btn icon-btn-accent" title="Get Next Move Hint (H)" aria-label="Hint"><span data-icon="hint"></span><span class="btn-lbl">Hint</span></button>
-          <button id="btn-help" class="icon-btn" title="How to Play (?)" aria-label="How to play"><span data-icon="help"></span></button>
-          <button id="btn-theme" class="icon-btn" title="Switch Theme (T)" aria-label="Switch theme"><span data-icon="theme"></span></button>
-          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle sound"></button>
-        </nav>
+      <div class="brand">
+        <span class="brand-mark" data-icon="sausage"></span>
+        <span class="brand-title">Wurst <i>Game</i></span>
       </div>
 
-      <div class="scoreboard" role="status" aria-label="Scoreboard">
+      <nav class="action-cluster" aria-label="Game menu">
+        <button id="btn-daily" class="icon-btn" title="Daily Grill Challenge" aria-label="Daily challenge"><span data-icon="daily"></span><span class="btn-lbl">Daily</span></button>
+        <button id="btn-difficulty" class="icon-btn" title="Difficulty &amp; Custom Grill" aria-label="Difficulty and custom"><span data-icon="levels"></span><span class="btn-lbl">Grill</span></button>
+        <button id="btn-hint" class="icon-btn icon-btn-accent" title="Get Next Move Hint (H)" aria-label="Hint"><span data-icon="hint"></span><span class="btn-lbl">Hint</span></button>
+        <button id="btn-help" class="icon-btn" title="How to Play (?)" aria-label="How to play"><span data-icon="help"></span></button>
+        <button id="btn-theme" class="icon-btn" title="Switch Theme (T)" aria-label="Switch theme"><span data-icon="theme"></span></button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle sound"></button>
+      </nav>
+
+      <div class="scoreboard" role="status" aria-label="Scorecard">
         <div class="stat">
           <span class="stat-k" id="hud-level-k">Level</span>
           <span class="stat-v" id="hud-level">01</span>
@@ -109,7 +109,7 @@
         <button id="btn-reset" class="dock-btn" title="Reset Level (R)"><span data-icon="reset"></span>Reset</button>
         <button id="btn-next" class="dock-btn" title="Next Puzzle (N)">Next<span data-icon="next"></span></button>
       </div>
-      <div class="dock-hint" aria-hidden="true">WASD / Arrows to move &amp; turn · Q/E rotate · Z undo · H hint</div>
+      <div class="dock-hint" aria-hidden="true"><kbd>WASD</kbd> / <kbd>Arrows</kbd> to move &amp; turn <span>·</span> <kbd>Q/E</kbd> rotate <span>·</span> <kbd>Z</kbd> undo <span>·</span> <kbd>H</kbd> hint</div>
     </footer>
 
     <div id="scrim" class="scrim"></div>
@@ -117,6 +117,7 @@
     <!-- Difficulty & Custom Modal -->
     <section id="modal-difficulty" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
       <div class="modal-head">
+        <span class="modal-mark" data-icon="levels"></span>
         <h2 id="diff-modal-title">Grill Difficulty &amp; Custom</h2>
         <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
@@ -164,11 +165,12 @@
     <!-- Daily Challenge Modal -->
     <section id="modal-daily" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="daily-modal-title">
       <div class="modal-head">
+        <span class="modal-mark" data-icon="daily"></span>
         <h2 id="daily-modal-title">Daily Grill Challenge</h2>
         <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
       <div class="modal-body">
-        <p class="daily-date-line">Today's Island: <strong id="daily-date"></strong></p>
+        <p class="daily-date-line"><strong id="daily-date"></strong></p>
         <p id="daily-status" class="daily-status">Fresh off the charcoal — everyone gets the exact same Frankfurter island today.</p>
         <div class="mini-stats">
           <div><span class="mini-k">Streak</span><strong id="daily-streak">0</strong></div>
@@ -184,6 +186,7 @@
     <!-- How to Play Modal -->
     <section id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
       <div class="modal-head">
+        <span class="modal-mark" data-icon="help"></span>
         <h2 id="help-modal-title">How to Play Wurst Game</h2>
         <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
@@ -208,7 +211,10 @@
         <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
       <div class="modal-body vic-body">
-        <div class="vic-badge" id="vic-medal">Master Griller</div>
+        <div class="vic-award">
+          <span class="vic-crest" data-icon="trophy"></span>
+          <p id="vic-medal">Master Griller</p>
+        </div>
         <div class="mini-stats">
           <div><span class="mini-k">Moves</span><strong id="vic-moves">0</strong></div>
           <div><span class="mini-k">Par</span><strong id="vic-par">0</strong></div>
