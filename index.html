@@ -125,7 +125,7 @@
         <div class="diff-grid" id="diff-grid">
           <button class="diff-card" data-diff="bratling">
             <strong>Bratling</strong>
-            <span>Easy · 5×5 · 1 sausage</span>
+            <span>Easy · Smokies &amp; Bratwurst</span>
           </button>
           <button class="diff-card" data-diff="frankfurter">
             <strong>Frankfurter</strong>
@@ -133,11 +133,11 @@
           </button>
           <button class="diff-card" data-diff="kielbasa">
             <strong>Kielbasa</strong>
-            <span>Hard · 2 sausages + butter</span>
+            <span>Hard · Footlongs &amp; butter</span>
           </button>
           <button class="diff-card" data-diff="master">
             <strong>Master Wurst</strong>
-            <span>Expert · Tricky islands</span>
+            <span>Expert · Mixed links &amp; tight grills</span>
           </button>
         </div>
 
@@ -151,7 +151,16 @@
             <label>Walls <input id="custom-walls" type="number" min="0" max="6" value="2"></label>
             <label>Butter <input id="custom-butter" type="number" min="0" max="4" value="1"></label>
           </div>
+          <label class="custom-variety">Wurst variety
+            <select id="custom-variety">
+              <option value="1">Cocktail Smokie</option>
+              <option value="2" selected>Classic Bratwurst</option>
+              <option value="3">Footlong Kielbasa</option>
+              <option value="mix">Seeded mix</option>
+            </select>
+          </label>
           <button id="btn-play-custom" class="primary-btn full-width">Generate Custom Island</button>
+          <p id="custom-status" role="status"></p>
         </details>
 
         <div class="seed-row">
@@ -191,13 +200,14 @@
         <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
       </div>
       <div class="modal-body help-body">
-        <p><strong>Goal:</strong> Sear <em>all 4 sides</em> (top &amp; bottom of both halves) of every sausage to golden brown — without burning any side or dropping a sausage into the sea!</p>
+        <p>Sear the top and bottom of every segment to golden brown. Watch for burnt sides and keep your links out of the sea.</p>
         <ul>
           <li><strong>Move &amp; Turn:</strong> Press your facing direction to step forward, opposite to step backward, or sideways to swing your BBQ fork 90°.</li>
-          <li><strong>Roll vs. Slide:</strong> Push a sausage from the <em>side</em> to <strong>roll</strong> it (flipping top &amp; bottom). Push it from the <em>end</em> to <strong>slide</strong> it without flipping!</li>
-          <li><strong>Grills:</strong> Whenever a sausage moves onto glowing charcoal grates, its bottom cooks (<code>Raw → Golden → Burnt!</code>).</li>
-          <li><strong>Butter Tiles:</strong> Glossy yellow butter tiles make a sausage <strong>slide 1 extra tile</strong> without flipping — great for changing roll parity!</li>
-          <li><strong>Water:</strong> Half a sausage can overhang the sea, but if both halves enter water, it splashes!</li>
+          <li><strong>Hot grills.</strong> The chef walks on floor and butter. The BBQ fork reaches over hot grills and water. When a link moves, each segment that finishes on a grill sears its underside. A second sear burns that side.</li>
+          <li><strong>Cocktail Smokie.</strong> One tile, two sides. It rolls and flips in any direction.</li>
+          <li><strong>Classic Bratwurst and Footlong Kielbasa.</strong> The Bratwurst spans two tiles with four sides. The Footlong spans three tiles with six sides. A sideways push rolls every segment. A push from either end slides the link with the same side up.</li>
+          <li><strong>Butter tiles.</strong> A link that lands on butter slides one extra tile when there’s room. A Smokie skids both tiles with the same side up. Longer links keep any flip from the first tile.</li>
+          <li><strong>Water.</strong> A sausage can overhang the sea as long as one segment has solid support. It splashes when every segment is over water.</li>
         </ul>
         <p class="help-keys"><strong>Controls:</strong> Arrow keys / WASD, swipe or D-pad, <code>Q/E</code> rotate camera, <code>Z</code> undo, <code>R</code> reset, <code>H</code> hint, <code>N</code> next, <code>M</code> mute, <code>F</code> fullscreen.</p>
         <p class="help-keys"><strong>Gamepad:</strong> D-pad / left stick to move or navigate menus, LB/RB to rotate, A to confirm or advance, B to back out or undo, X to reset, Y for a hint, Start for difficulty, Select for help.</p>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PerspectiveCamera, Vector3 } from '../vendor/three/three.module.min.js';
-import { FLOOR, WATER } from '../src/engine.js';
+import { Group, MeshStandardMaterial, PerspectiveCamera, Vector3 } from '../vendor/three/three.module.min.js';
+import { BURNT, COOKED, FLOOR, RAW, WATER, rawSegments } from '../src/engine.js';
 import { WurstRenderer } from '../src/renderer3d.js';
 
 test('the board, overhang and chef fit inside the safe viewport throughout a camera orbit', () => {
@@ -87,4 +87,63 @@ test('camera framing follows the actual coast on a grid with uneven water paddin
   renderer._fitIslandBounds({ grid, width: 5, height: 4 });
   assert.deepEqual(renderer.cameraFocus.toArray(), [0.5, 0.4, 0.5]);
   assert.deepEqual(renderer.cameraBounds[0], { x: 2, z: 2.5, bottom: -0.59, top: 0.65 });
+});
+
+test('the renderer builds separate cooked faces and fits the Footlong overhang', () => {
+  const renderer = Object.create(WurstRenderer.prototype);
+  renderer.boardCenter = new Vector3(0, 0, 0);
+  renderer.cameraFocus = new Vector3();
+  renderer.sausageMats = [RAW, COOKED, BURNT].map(() => new MeshStandardMaterial());
+  const grid = Array.from({ length: 5 }, () => Array(5).fill(FLOOR));
+  for (const length of [1, 2, 3]) {
+    const segments = rawSegments(length);
+    segments[length - 1] = { top: COOKED, bottom: BURNT };
+    const sausage = { x: 1, y: 1, orient: 'H', segments };
+    const entry = renderer._createSausageMesh(sausage);
+    assert.equal(entry.segments.length, length);
+    assert.equal(entry.root.position.x, 1 + (length - 1) / 2);
+    for (const [i, meshes] of entry.segments.entries()) {
+      for (const side of ['top', 'bottom']) {
+        const mesh = meshes[side];
+        mesh.geometry.computeBoundingBox();
+        const { min, max } = mesh.geometry.boundingBox;
+        assert.ok(side === 'top' ? min.y > -1e-6 && max.y > 0.2 : max.y < 1e-6 && min.y < -0.2);
+        assert.strictEqual(mesh.material, renderer.sausageMats[segments[i][side]]);
+      }
+    }
+    renderer._fitIslandBounds({ grid, width: 5, height: 5, sausages: [sausage] });
+    assert.equal(renderer.cameraBounds[0].x, length === 3 ? 4.5 : 3.5);
+    assert.equal(renderer.cameraBounds[0].z, 3.5);
+  }
+});
+
+test('Smokie rolls use the travel axis and butter skids stay upright', () => {
+  const renderer = Object.create(WurstRenderer.prototype);
+  renderer.boardCenter = new Vector3();
+  renderer.chefGroup = new Group();
+  renderer.sausageMats = [RAW, COOKED, BURNT].map(() => new MeshStandardMaterial());
+  renderer.spawnParticles = () => {};
+  const player = { x: 0, y: 0, dir: 1 };
+  const sausage = { id: 0, x: 2, y: 0, orient: 'H', segments: [{ top: COOKED, bottom: RAW }] };
+  const entry = renderer._createSausageMesh(sausage);
+  renderer.sausageMeshes = new Map([[0, entry]]);
+
+  for (const butterSlide of [false, true]) {
+    const toX = butterSlide ? 4 : 3;
+    const segments = butterSlide ? sausage.segments : [{ top: RAW, bottom: COOKED }];
+    const next = { ...sausage, x: toX, segments };
+    renderer.animateStep({ player, sausages: [sausage] }, { player, sausages: [next] }, {
+      action: 'forward', toPlayer: player, sizzles: [], burns: [], splashes: [],
+      pushes: [{ id: 0, fromX: 2, fromY: 0, toX, toY: 0, dir: 1, rolled: !butterSlide, butterSlide }],
+    });
+    const motion = renderer.animations[1];
+    motion.update(0.5);
+    assert.ok(entry.root.position.x > 2 && entry.root.position.x < toX);
+    const up = new Vector3(0, 1, 0).applyQuaternion(entry.pivot.quaternion);
+    if (butterSlide) assert.deepEqual(up.toArray(), [0, 1, 0]);
+    else assert.ok(up.x > 0 && up.y < 0 && Math.abs(up.z) < 1e-6);
+    motion.done();
+    assert.equal(entry.root.position.x, toX);
+    assert.strictEqual(entry.segments[0].top.material, renderer.sausageMats[segments[0].top]);
+  }
 });

@@ -153,7 +153,7 @@ button, summary { touch-action: manipulation; }
   outline-offset: 2px;
 }
 
-input.gamepad-editing {
+:is(input, select).gamepad-editing {
   outline: 2px solid var(--brass);
   outline-offset: 1px;
   background: var(--wash);
@@ -565,7 +565,7 @@ input.gamepad-editing {
   margin: 4px 0 12px;
 }
 
-.custom-grid label {
+.custom-grid label, .custom-variety {
   display: grid;
   gap: 3px;
   color: var(--muted);
@@ -573,7 +573,7 @@ input.gamepad-editing {
   font-weight: 600;
 }
 
-.custom-grid input, .seed-row input {
+.custom-grid input, .custom-variety select, .seed-row input {
   min-width: 0;
   min-height: 44px;
   padding: 6px 9px;
@@ -584,6 +584,11 @@ input.gamepad-editing {
   font-size: 17px;
   font-variant-numeric: tabular-nums lining-nums;
 }
+
+.custom-variety { margin-bottom: 12px; }
+
+#custom-status { margin: 8px 0 0; }
+#custom-status:empty { margin: 0; }
 
 .seed-row { display: flex; gap: 6px; }
 .seed-row input { flex: 1; }
