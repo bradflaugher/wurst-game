@@ -1,29 +1,29 @@
-// Fine-line stamps for the enamel controls and scorecards.
+// Rounded, heavy stamps with filled details that read at button size.
 const ICONS = {
-  sausage: '<path d="m4.7 15-2.1.2 1.3 2.3 1.6-1.2m13-8.9 1.3-1.9 1.5 2.2-2.2.9M5.1 16.3c1.2 2.3 4.2 3 6.4 1.7l5.6-3.6a4.5 4.5 0 0 0-4.8-7.6l-5.8 3.6a4.5 4.5 0 0 0-1.4 5.9Z"/><path d="m8.1 11.8 1.5 2.5m1.5-4.3 1.5 2.5m1.5-4.3 1.5 2.5"/>',
-  daily: '<rect x="4" y="5.5" width="16" height="15" rx="1"/><path d="M8 3.5v4m8-4v4M4 10h16m-8 2.5 2.1 2.1-2.1 2.1-2.1-2.1Z"/>',
-  levels: '<path d="M4.5 10h15l-1.2 3a6.8 6.8 0 0 1-12.6 0Zm5 7-3 3.5m8-3.5 3 3.5M8.5 6.8c1.8-1.2-1-2 .6-3.3m3 3.3c1.8-1.2-1-2 .6-3.3m3 3.3c1.8-1.2-1-2 .6-3.3"/>',
-  hint: '<path d="M8.5 17h7m-6 3h5m-4.8-3.2c0-2.8-3-3.1-3-6.6a5.3 5.3 0 0 1 10.6 0c0 3.5-3 3.8-3 6.6M12 2v1m7.4 2.3 1-.9M3.6 4.4l1 .9"/>',
-  help: '<circle cx="12" cy="12" r="8.7"/><path d="M9.5 9.3a2.5 2.5 0 0 1 5 .3c0 1.8-2.5 2-2.5 4"/><circle cx="12" cy="16.8" r=".8" fill="currentColor" stroke="none"/>',
-  theme: '<path d="M4 16.5h16M8 20h8m-8-6a4 4 0 1 1 8 0M12 3v2m-5.8.5 1.2 1.6m10.4-1.6-1.2 1.6M3.5 11l1.7.5m13.6 0 1.7-.5"/>',
-  soundOn: '<path d="m11 5-5 4H3.5v6H6l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>',
-  soundOff: '<path d="m11 5-5 4H3.5v6H6l5 4V5Zm4.5 4 6 6m0-6-6 6"/>',
-  rotate: '<path d="M19.2 8.7a8 8 0 1 0 .6 5.2M20 4v5h-5"/><path d="m12 8.5 3.5 3.5-3.5 3.5-3.5-3.5Z"/>',
-  undo: '<path d="m9 13-4-4 4-4M5 9h9a5 5 0 0 1 0 10h-2"/>',
-  reset: '<path d="M4 8a8.2 8.2 0 1 1-.2 7M4 3.5V8h4.5"/>',
-  next: '<path d="M4.5 12h14m-5-5 5 5-5 5"/>',
-  share: '<path d="M8 10.5 16 6m-8 7.5 8 4.5"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="5" r="2.4"/><circle cx="18" cy="19" r="2.4"/>',
-  close: '<path d="m6.5 6.5 11 11m0-11-11 11"/>',
-  arrowUp: '<path d="m6 14 6-6 6 6"/>',
-  arrowDown: '<path d="m6 10 6 6 6-6"/>',
-  arrowLeft: '<path d="m14 6-6 6 6 6"/>',
-  arrowRight: '<path d="m10 6 6 6-6 6"/>',
-  trophy: '<path d="M7.5 5h9v5.1a4.5 4.5 0 0 1-9 0V5Zm0 1.5H4v1.4a3 3 0 0 0 3.5 3m9-4.4H20v1.4a3 3 0 0 1-3.5 3M12 15v4m-3.2.5h6.4"/>',
+  sausage: '<path fill="var(--hot, #f06a2b)" d="M4 18a4.6 4.6 0 0 1 .6-6.5l7.1-5.9a4.6 4.6 0 0 1 5.9 7.1l-7.1 5.9A4.6 4.6 0 0 1 4 18Z"/><path d="m4 18-1.5 2m15.2-13.7 2-1.2m.4 6.9c2-.9.3-2.3 1.8-3.1"/><path stroke="var(--recess, #211713)" d="m7 14.3 2.4 2.9m.6-5.4 2.4 2.9m.6-5.4 2.4 2.9"/>',
+  daily: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18"/><path stroke="none" fill="var(--accent, currentColor)" d="M12.4 11.4c.2 2.6 3 3.2 3 5.2a3.4 3.4 0 1 1-6.8 0c0-1.2.7-2.3 1.7-3 .1.8.5 1.2.8 1.4.9-1 1.3-2.2 1.3-3.6Z"/>',
+  grill: '<path d="M10 4h4m-2 0v2M3 12a9.2 6 0 0 1 18 0H3Zm1 0a8 6 0 0 0 16 0m-11 5.5L7 22m8-4.5 2 4.5m-9-2h8"/><path stroke="var(--hot, currentColor)" d="M8 9.5c.8-.6 1.6-.9 2.4-1"/>',
+  hint: '<path fill="currentColor" stroke="none" d="M13.1 2c.4 3.5 2.1 4.6 3 7 .9-.5 1.3-1.3 1.4-2.4C20 9.4 21 12 20.3 15.4A8.5 8.5 0 0 1 3.5 14c0-3.1 1.8-5.5 4.2-7.3-.1 1.5.3 2.5 1.1 3.2 2.2-2.1 3.5-4.8 4.3-7.9Z"/><path fill="var(--recess, #211713)" stroke="none" d="M12.6 12.6c.6 2 2.8 3 2.8 5a3.4 3.4 0 0 1-6.8 0c0-1.3.8-2.4 1.7-3.3 0 1 .4 1.4.7 1.6.8-.8 1.3-1.9 1.6-3.3Z"/>',
+  help: '<rect x="3" y="3" width="18" height="18" rx="6"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2-2.7 3.8"/><circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none"/>',
+  theme: '<path d="M10 15a4.5 4.5 0 1 1 5-5M10 2v1m-6 1 1 1M2 10h1m1 6 1-1M16 4l-1 1"/><path stroke="var(--accent, currentColor)" d="M16 11v11m-4.8-8.3 9.6 5.6m0-5.6-9.6 5.6"/>',
+  soundOn: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="M16 9a4.3 4.3 0 0 1 0 6m2.6-9a8.5 8.5 0 0 1 0 12"/>',
+  soundOff: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="m16 9 5.5 6m0-6L16 15"/>',
+  rotate: '<path d="M3 14a9 9 0 0 1 16-6l1.5 2.5m0-5v5h-5"/><path stroke="var(--accent, currentColor)" d="m12 10 8 6-8 5-8-5 8-6Z"/>',
+  undo: '<path stroke-width="2.4" d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-3"/>',
+  reset: '<path stroke-width="2.4" d="M3.5 5v5h5m-5 0a8.5 8.5 0 1 1 1.8 8"/>',
+  next: '<path stroke-width="2.4" d="M3.5 12h15m-6-6 6 6-6 6m8.5-12v12"/>',
+  share: '<path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7M12 15V3m-4 4 4-4 4 4"/>',
+  close: '<path stroke-width="2.5" d="m6 6 12 12m0-12L6 18"/>',
+  arrowUp: '<path stroke-width="3" d="m5.5 14.5 6.5-6 6.5 6"/>',
+  arrowDown: '<path stroke-width="3" d="m5.5 9.5 6.5 6 6.5-6"/>',
+  arrowLeft: '<path stroke-width="3" d="m14.5 5.5-6 6.5 6 6.5"/>',
+  arrowRight: '<path stroke-width="3" d="m9.5 5.5 6 6.5-6 6.5"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 2v4m-4 2h8"/><path fill="var(--hot, currentColor)" stroke="none" d="m12 5.5 1 2 2.2.3-1.6 1.6.4 2.1-2-1-2 1 .4-2.1L8.8 7.8l2.2-.3Z"/>',
 };
 
 export function icon(name) {
   if (!Object.hasOwn(ICONS, name)) return '';
-  return `<svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+  return `<svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 }
 
 export function hydrateIcons(root = document) {
