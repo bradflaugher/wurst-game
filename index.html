@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-theme="cove">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1b9ce0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wurst Game">
+  <meta name="description" content="Wurst Game — a sizzling 3D island grilling puzzle inspired by Stephen's Sausage Roll. Roll, flip, and butter-slide every sausage to golden perfection without burning a single side.">
+  <title>Wurst Game — Grill Every Side to Golden Perfection</title>
+  <link rel="canonical" href="https://wurstgame.win/">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wurst Game">
+  <meta property="og:title" content="Wurst Game — Sizzling 3D Sausage-Grilling Puzzle">
+  <meta property="og:description" content="Roll, flip, and butter-slide sausages on floating 3D islands to sear every side golden brown. Infinite verified puzzles + Daily Challenge.">
+  <meta property="og:url" content="https://wurstgame.win/">
+  <meta property="og:image" content="https://wurstgame.win/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wurst Game title card with a grilled sausage, glowing island grate, and pat of butter">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Wurst Game — Sizzling 3D Sausage-Grilling Puzzle">
+  <meta name="twitter:description" content="Roll, flip, and butter-slide sausages on floating 3D islands to sear every side golden brown. Infinite verified puzzles + Daily Challenge.">
+  <meta name="twitter:image" content="https://wurstgame.win/og-image.png">
+  <meta name="twitter:image:alt" content="Wurst Game title card with a grilled sausage, glowing island grate, and pat of butter">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-bleed 3D island diorama -->
+    <canvas id="game-canvas" aria-label="3D sausage grilling puzzle island"></canvas>
+
+    <!-- Top HUD -->
+    <header class="top-bar" id="top-bar">
+      <div class="top-row">
+        <div class="brand" aria-label="Wurst Game">
+          <span class="brand-mark" data-icon="sausage"></span>
+          <span class="brand-title">Wurst <b>Game</b></span>
+        </div>
+
+        <nav class="action-cluster" aria-label="Game menu">
+          <button id="btn-daily" class="icon-btn" title="Daily Grill Challenge" aria-label="Daily challenge"><span data-icon="daily"></span><span class="btn-lbl">Daily</span></button>
+          <button id="btn-difficulty" class="icon-btn" title="Difficulty &amp; Custom Grill" aria-label="Difficulty and custom"><span data-icon="levels"></span><span class="btn-lbl">Grill</span></button>
+          <button id="btn-hint" class="icon-btn icon-btn-accent" title="Get Next Move Hint (H)" aria-label="Hint"><span data-icon="hint"></span><span class="btn-lbl">Hint</span></button>
+          <button id="btn-help" class="icon-btn" title="How to Play (?)" aria-label="How to play"><span data-icon="help"></span></button>
+          <button id="btn-theme" class="icon-btn" title="Switch Theme (T)" aria-label="Switch theme"><span data-icon="theme"></span></button>
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle sound"></button>
+        </nav>
+      </div>
+
+      <div class="scoreboard" role="status" aria-label="Scoreboard">
+        <div class="stat">
+          <span class="stat-k" id="hud-level-k">Level</span>
+          <span class="stat-v" id="hud-level">01</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Par</span>
+          <span class="stat-v" id="hud-par">12</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Moves</span>
+          <span class="stat-v" id="hud-moves">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k">Seared</span>
+          <span class="stat-v" id="hud-cooked">0/4</span>
+        </div>
+        <div class="stat stat-streak">
+          <span class="stat-k">Streak</span>
+          <span class="stat-v" id="hud-streak">0</span>
+        </div>
+        <div class="stat stat-diff">
+          <span class="stat-k">Tier</span>
+          <span class="stat-v" id="hud-diff">Frankfurter</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Floating stage controls -->
+    <main class="stage-wrap" id="stage">
+      <div id="stage-toast" class="stage-toast" aria-live="polite"></div>
+
+      <button id="btn-rotate" class="fab fab-rotate" title="Rotate Camera 90° (Q/E)" aria-label="Rotate camera">
+        <span data-icon="rotate"></span>
+      </button>
+
+      <!-- Touch D-pad for mobile / tablet -->
+      <div id="mobile-dpad" class="mobile-dpad" aria-label="Movement controls">
+        <button class="dpad-btn dpad-up" data-dir="up" aria-label="Move up"><span data-icon="arrowUp"></span></button>
+        <button class="dpad-btn dpad-left" data-dir="left" aria-label="Move left"><span data-icon="arrowLeft"></span></button>
+        <button class="dpad-btn dpad-right" data-dir="right" aria-label="Move right"><span data-icon="arrowRight"></span></button>
+        <button class="dpad-btn dpad-down" data-dir="down" aria-label="Move down"><span data-icon="arrowDown"></span></button>
+      </div>
+    </main>
+
+    <!-- Bottom dock -->
+    <footer class="bottom-dock" id="bottom-dock">
+      <div class="dock-controls">
+        <button id="btn-undo" class="dock-btn" title="Undo Move (Z)"><span data-icon="undo"></span>Undo</button>
+        <button id="btn-reset" class="dock-btn" title="Reset Level (R)"><span data-icon="reset"></span>Reset</button>
+        <button id="btn-next" class="dock-btn" title="Next Puzzle (N)">Next<span data-icon="next"></span></button>
+      </div>
+      <div class="dock-hint" aria-hidden="true">WASD / Arrows to move &amp; turn · Q/E rotate · Z undo · H hint</div>
+    </footer>
+
+    <div id="scrim" class="scrim"></div>
+
+    <!-- Difficulty & Custom Modal -->
+    <section id="modal-difficulty" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
+      <div class="modal-head">
+        <h2 id="diff-modal-title">Grill Difficulty &amp; Custom</h2>
+        <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="modal-body">
+        <div class="diff-grid" id="diff-grid">
+          <button class="diff-card" data-diff="bratling">
+            <strong>Bratling</strong>
+            <span>Easy · 5×5 · 1 sausage</span>
+          </button>
+          <button class="diff-card" data-diff="frankfurter">
+            <strong>Frankfurter</strong>
+            <span>Classic · 1–2 sausages</span>
+          </button>
+          <button class="diff-card" data-diff="kielbasa">
+            <strong>Kielbasa</strong>
+            <span>Hard · 2 sausages + butter</span>
+          </button>
+          <button class="diff-card" data-diff="master">
+            <strong>Master Wurst</strong>
+            <span>Expert · Tricky islands</span>
+          </button>
+        </div>
+
+        <details class="custom-section">
+          <summary>Custom Island Generator</summary>
+          <div class="custom-grid">
+            <label>Width <input id="custom-width" type="number" min="4" max="8" value="6"></label>
+            <label>Height <input id="custom-height" type="number" min="4" max="8" value="6"></label>
+            <label>Sausages <input id="custom-sausages" type="number" min="1" max="2" value="1"></label>
+            <label>Grills <input id="custom-grills" type="number" min="1" max="5" value="2"></label>
+            <label>Walls <input id="custom-walls" type="number" min="0" max="6" value="2"></label>
+            <label>Butter <input id="custom-butter" type="number" min="0" max="4" value="1"></label>
+          </div>
+          <button id="btn-play-custom" class="primary-btn full-width">Generate Custom Island</button>
+        </details>
+
+        <div class="seed-row">
+          <input id="input-seed" type="text" placeholder="Enter puzzle seed..." aria-label="Puzzle seed">
+          <button id="btn-load-seed" class="secondary-btn">Load</button>
+          <button id="btn-copy-seed" class="secondary-btn" title="Copy shareable link" aria-label="Copy puzzle link"><span data-icon="share"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Challenge Modal -->
+    <section id="modal-daily" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="daily-modal-title">
+      <div class="modal-head">
+        <h2 id="daily-modal-title">Daily Grill Challenge</h2>
+        <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="modal-body">
+        <p class="daily-date-line">Today's Island: <strong id="daily-date"></strong></p>
+        <p id="daily-status" class="daily-status">Fresh off the charcoal — everyone gets the exact same Frankfurter island today.</p>
+        <div class="mini-stats">
+          <div><span class="mini-k">Streak</span><strong id="daily-streak">0</strong></div>
+          <div><span class="mini-k">Total Solved</span><strong id="daily-solved">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-play-daily" class="primary-btn">Play Today's Grill</button>
+          <button id="btn-share-daily" class="secondary-btn"><span data-icon="share"></span>Share</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Play Modal -->
+    <section id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="modal-head">
+        <h2 id="help-modal-title">How to Play Wurst Game</h2>
+        <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="modal-body help-body">
+        <p><strong>Goal:</strong> Sear <em>all 4 sides</em> (top &amp; bottom of both halves) of every sausage to golden brown — without burning any side or dropping a sausage into the sea!</p>
+        <ul>
+          <li><strong>Move &amp; Turn:</strong> Press your facing direction to step forward, opposite to step backward, or sideways to swing your BBQ fork 90°.</li>
+          <li><strong>Roll vs. Slide:</strong> Push a sausage from the <em>side</em> to <strong>roll</strong> it (flipping top &amp; bottom). Push it from the <em>end</em> to <strong>slide</strong> it without flipping!</li>
+          <li><strong>Grills:</strong> Whenever a sausage moves onto glowing charcoal grates, its bottom cooks (<code>Raw → Golden → Burnt!</code>).</li>
+          <li><strong>Butter Tiles:</strong> Glossy yellow butter tiles make a sausage <strong>slide 1 extra tile</strong> without flipping — great for changing roll parity!</li>
+          <li><strong>Water:</strong> Half a sausage can overhang the sea, but if both halves enter water, it splashes!</li>
+        </ul>
+        <p class="help-keys"><strong>Controls:</strong> Arrow keys / WASD, swipe or D-pad, <code>Q/E</code> rotate camera, <code>Z</code> undo, <code>R</code> reset, <code>H</code> hint, <code>N</code> next, <code>M</code> mute, <code>F</code> fullscreen.</p>
+        <p class="help-keys"><strong>Gamepad:</strong> D-pad / left stick to move or navigate menus, LB/RB to rotate, A to confirm or advance, B to back out or undo, X to reset, Y for a hint, Start for difficulty, Select for help.</p>
+      </div>
+    </section>
+
+    <!-- Victory Modal -->
+    <section id="modal-victory" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="vic-title">
+      <div class="modal-head">
+        <h2 id="vic-title">Sizzling Perfection!</h2>
+        <button class="modal-close" data-close aria-label="Close"><span data-icon="close"></span></button>
+      </div>
+      <div class="modal-body vic-body">
+        <div class="vic-badge" id="vic-medal">Master Griller</div>
+        <div class="mini-stats">
+          <div><span class="mini-k">Moves</span><strong id="vic-moves">0</strong></div>
+          <div><span class="mini-k">Par</span><strong id="vic-par">0</strong></div>
+          <div><span class="mini-k">Streak</span><strong id="vic-streak">0</strong></div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-vic-share" class="secondary-btn"><span data-icon="share"></span>Share</button>
+          <button id="btn-vic-replay" class="secondary-btn"><span data-icon="reset"></span>Replay</button>
+          <button id="btn-vic-next" class="primary-btn">Next Island<span data-icon="next"></span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
