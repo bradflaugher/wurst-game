@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38b6f5"/>
+      <stop offset="100%" stop-color="#137cc0"/>
+    </linearGradient>
+    <linearGradient id="wurst" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e07c38"/>
+      <stop offset="100%" stop-color="#a84414"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#sea)"/>
+  <!-- Island tile -->
+  <rect x="20" y="72" width="88" height="36" rx="10" fill="#b68652"/>
+  <rect x="20" y="64" width="88" height="32" rx="10" fill="#eac798"/>
+  <!-- Glowing grill -->
+  <rect x="34" y="70" width="60" height="18" rx="5" fill="#ff5a12"/>
+  <path d="M44 70v18M56 70v18M68 70v18M80 70v18" stroke="#262930" stroke-width="4"/>
+  <!-- Plump grilled sausage -->
+  <g transform="rotate(-14 64 52)">
+    <rect x="22" y="34" width="84" height="34" rx="17" fill="url(#wurst)" stroke="#5c2108" stroke-width="4"/>
+    <path d="M44 37l-5 28M62 37l-5 28M80 37l-5 28" stroke="#4a1a07" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="44" cy="43" rx="14" ry="4" fill="rgba(255,230,190,0.45)"/>
+  </g>
+</svg>
