@@ -1,5 +1,5 @@
 // Wurst Game — Three.js 3D Renderer
-// Playful, chunky Stephen's Sausage Roll homage diorama with procedural textures,
+// Playful, chunky coastal grilling island diorama with procedural textures,
 // 3 themes, smooth roll/slide/swing animations, and particle effects.
 
 import * as THREE from '../vendor/three/three.module.min.js';
