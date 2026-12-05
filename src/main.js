@@ -145,7 +145,7 @@ function closeModals() {
 }
 
 function modalControls() {
-  return [...activeModal.querySelectorAll('button:not(:disabled), input:not(:disabled), summary')]
+  return [...activeModal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary')]
     .filter((control) => control.checkVisibility());
 }
 
@@ -155,9 +155,14 @@ function navigateModal(dir) {
   const current = document.activeElement;
   if (gamepadEditing) {
     const step = dir === 'up' || dir === 'right' ? 1 : -1;
-    gamepadEditing.value = Math.min(Number(gamepadEditing.max), Math.max(
-      Number(gamepadEditing.min), Number(gamepadEditing.value) + step,
-    ));
+    if (gamepadEditing.tagName === 'SELECT') {
+      gamepadEditing.selectedIndex = Math.min(gamepadEditing.length - 1,
+        Math.max(0, gamepadEditing.selectedIndex + step));
+    } else {
+      gamepadEditing.value = Math.min(Number(gamepadEditing.max), Math.max(
+        Number(gamepadEditing.min), Number(gamepadEditing.value) + step,
+      ));
+    }
     return;
   }
   if (!controls.includes(current)) {
@@ -205,7 +210,7 @@ function confirmGamepad() {
   activeModal.classList.add('gamepad-navigation');
   const control = document.activeElement;
   if (!activeModal.contains(control)) return;
-  if (control.type === 'number') {
+  if (control.type === 'number' || control.tagName === 'SELECT') {
     if (gamepadEditing) finishGamepadEditing();
     else {
       gamepadEditing = control;
@@ -219,12 +224,12 @@ function confirmGamepad() {
 // --- HUD Updates ---
 function countSearedSides(state) {
   let cooked = 0;
-  let total = state.sausages.length * 4;
-  for (const s of state.sausages) {
-    if (s.a.top === COOKED) cooked++;
-    if (s.a.bottom === COOKED) cooked++;
-    if (s.b.top === COOKED) cooked++;
-    if (s.b.bottom === COOKED) cooked++;
+  let total = 0;
+  for (const { segments } of state.sausages) {
+    total += segments.length * 2;
+    for (const { top, bottom } of segments) {
+      cooked += Number(top === COOKED) + Number(bottom === COOKED);
+    }
   }
   return { cooked, total };
 }
@@ -265,10 +270,22 @@ function updateHUD() {
 
 // --- Level Loading ---
 function loadPuzzle(seed, difficulty, opts = null) {
+  const level = generateLevel(seed, difficulty, opts);
+  if (!level) {
+    const message = 'No solvable island found. Try again or change the grill settings.';
+    if (activeModal?.id === 'modal-difficulty') $('custom-status').textContent = message;
+    else showToast(message, 'hint', 3500);
+    return;
+  }
+  if (opts) {
+    mode = 'custom';
+    customOpts = opts;
+    $('custom-status').textContent = '';
+  }
   stopHeldMove();
   hideToast();
   closeModals();
-  currentLevel = generateLevel(seed, difficulty, opts);
+  currentLevel = level;
   currentState = createInitialState(currentLevel);
   undoStack = [];
   renderer.loadLevel(currentState);
@@ -336,8 +353,12 @@ function handleMoveScreenDir(screenDir) {
   const res = step(prevState, worldDir, true);
 
   if (!res.moved) {
-    sound.playBlocked();
-    renderer.animateBlocked(worldDir);
+    const hot = res.events.reason === 'hot';
+    if (hot) {
+      sound.playSizzle();
+      showToast('Too hot!', 'danger', 900);
+    } else sound.playBlocked();
+    renderer.animateBlocked(worldDir, hot);
     return;
   }
 
@@ -657,16 +678,16 @@ function wireEvents() {
   });
 
   $('btn-play-custom').addEventListener('click', () => {
-    mode = 'custom';
-    customOpts = {
+    const opts = {
       width: Number($('custom-width').value),
       height: Number($('custom-height').value),
       sausages: Number($('custom-sausages').value),
+      variety: $('custom-variety').value,
       grills: Number($('custom-grills').value),
       walls: Number($('custom-walls').value),
       butter: Number($('custom-butter').value),
     };
-    loadPuzzle(`custom-${Date.now().toString(36)}`, 'custom', customOpts);
+    loadPuzzle(`custom-${Date.now().toString(36)}`, 'custom', opts);
   });
 
   $('btn-load-seed').addEventListener('click', () => {

@@ -3,7 +3,7 @@
 // 3 themes, smooth roll/slide/swing animations, and particle effects.
 
 import * as THREE from '../vendor/three/three.module.min.js';
-import { WATER, FLOOR, GRILL, WALL, BUTTER, RAW, COOKED, BURNT, DIR_DX, DIR_DY } from './engine.js';
+import { WATER, FLOOR, GRILL, WALL, BUTTER, RAW, COOKED, BURNT, DIR_DX, DIR_DY, isSausageBurnt } from './engine.js';
 
 export const THEMES = {
   cove: {
@@ -199,7 +199,7 @@ export class WurstRenderer {
     this.chefGroup = null;
     this.chefHat = null;
     this.chefFork = null;
-    this.sausageMeshes = new Map(); // id -> { root, pivot, halfATop, halfABot, halfBTop, halfBBot, orient }
+    this.sausageMeshes = new Map();
     this.grillGlows = [];
     this.particles = [];
     this.animations = [];
@@ -536,7 +536,7 @@ export class WurstRenderer {
     this._snapChef(state.player);
   }
 
-  _fitIslandBounds({ grid, width, height }) {
+  _fitIslandBounds({ grid, width, height, sausages = [] }) {
     let minX = width;
     let maxX = -1;
     let minZ = height;
@@ -551,14 +551,15 @@ export class WurstRenderer {
       }
     }
 
-    // Generated grids already include open water. Measure the actual coast
-    // before adding one tile of room for the fork and sausage overhang.
+    // Measure the coastline before allowing for the fork and any unsupported segments.
     const halfWidth = (maxX - minX + 1) / 2;
     const halfDepth = (maxZ - minZ + 1) / 2;
     this.cameraFocus.x = (maxX + minX) / 2 - this.boardCenter.x;
     this.cameraFocus.z = (maxZ + minZ) / 2 - this.boardCenter.z;
+    const overhangX = Math.max(1, ...sausages.filter((s) => s.orient === 'H').map((s) => s.segments.length - 1));
+    const overhangZ = Math.max(1, ...sausages.filter((s) => s.orient === 'V').map((s) => s.segments.length - 1));
     this.cameraBounds = [
-      { x: halfWidth + 1, z: halfDepth + 1, bottom: -0.59, top: 0.65 },
+      { x: halfWidth + overhangX, z: halfDepth + overhangZ, bottom: -0.59, top: 0.65 },
       { x: halfWidth, z: halfDepth, bottom: 0.65, top: 2.05 },
     ];
   }
@@ -685,117 +686,97 @@ export class WurstRenderer {
     }
   }
 
-  _createSausageHalf(topState, botState) {
-    const half = new THREE.Group();
-    const r = 0.24;
-    const len = 0.72;
-
-    const makeHalfCyl = (isTop) => {
-      // Cylinder along Y: x = r*sin(t), z = r*cos(t).
-      // RotateZ(-PI/2): newX = y, newY = -x = -r*sin(t), newZ = z.
-      // So t in [PI, 2*PI] has sin(t) <= 0 => newY >= 0 (TOP!).
-      // And t in [0, PI] has sin(t) >= 0 => newY <= 0 (BOTTOM!).
-      const g = new THREE.CylinderGeometry(r, r, len, 12, 1, false, isTop ? Math.PI : 0, Math.PI);
-      g.rotateZ(-Math.PI / 2);
-      return g;
-    };
-
-    const topMesh = new THREE.Mesh(makeHalfCyl(true), this.sausageMats[topState]);
-    topMesh.castShadow = true;
-    topMesh.receiveShadow = true;
-    const botMesh = new THREE.Mesh(makeHalfCyl(false), this.sausageMats[botState]);
-    botMesh.castShadow = true;
-    botMesh.receiveShadow = true;
-
-    half.add(topMesh, botMesh);
-    return { group: half, topMesh, botMesh };
-  }
-
   _createSausageMesh(s) {
     const root = new THREE.Group();
     const pivot = new THREE.Group();
     root.add(pivot);
+    if (s.orient === 'V') root.rotation.y = -Math.PI / 2;
 
-    // Rounded end caps (top half-sphere + bottom half-sphere on each end)
-    const r = 0.24;
-    const capTopGeo = new THREE.SphereGeometry(r, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    const capBotGeo = new THREE.SphereGeometry(r, 12, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const length = s.segments.length;
+    const radius = length === 1 ? 0.28 : 0.24;
+    const casing = new THREE.MeshStandardMaterial({ color: 0x713429, roughness: 0.78 });
+    const segments = s.segments.map((_, i) => {
+      const offset = i - (length - 1) / 2;
+      const roundLeft = i === 0;
+      const roundRight = i === length - 1;
+      const profile = [
+        [roundLeft ? 0 : 0.11, roundLeft ? -0.42 : -0.5],
+        [radius * 0.58, roundLeft ? -0.38 : -0.46],
+        [radius * 0.88, roundLeft ? -0.28 : -0.39],
+        [radius, -0.14],
+        [radius, 0.14],
+        [radius * 0.88, roundRight ? 0.28 : 0.39],
+        [radius * 0.58, roundRight ? 0.38 : 0.46],
+        [roundRight ? 0 : 0.11, roundRight ? 0.42 : 0.5],
+      ].map(([r, x]) => new THREE.Vector2(r, x));
 
-    const halfA = this._createSausageHalf(s.a.top, s.a.bottom);
-    halfA.group.position.x = -0.36;
-    const capATop = new THREE.Mesh(capTopGeo, this.sausageMats[s.a.top]);
-    capATop.position.x = -0.72;
-    capATop.castShadow = true;
-    const capABot = new THREE.Mesh(capBotGeo, this.sausageMats[s.a.bottom]);
-    capABot.position.x = -0.72;
-    capABot.castShadow = true;
+      const makeSide = (angle) => {
+        const geometry = new THREE.LatheGeometry(profile, 16, angle, Math.PI);
+        geometry.rotateZ(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geometry, this.sausageMats[RAW]);
+        mesh.position.x = offset;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        pivot.add(mesh);
+        return mesh;
+      };
+      return { top: makeSide(Math.PI), bottom: makeSide(0) };
+    });
 
-    const halfB = this._createSausageHalf(s.b.top, s.b.bottom);
-    halfB.group.position.x = 0.36;
-    const capBTop = new THREE.Mesh(capTopGeo, this.sausageMats[s.b.top]);
-    capBTop.position.x = 0.72;
-    capBTop.castShadow = true;
-    const capBBot = new THREE.Mesh(capBotGeo, this.sausageMats[s.b.bottom]);
-    capBBot.position.x = 0.72;
-    capBBot.castShadow = true;
-
-    // Subtle plump link crease ring in the center
-    const creaseMat = new THREE.MeshStandardMaterial({ color: 0x7c3b28, roughness: 0.7 });
-    const crease = new THREE.Mesh(new THREE.TorusGeometry(r * 0.94, 0.022, 8, 18), creaseMat);
-    crease.rotation.y = Math.PI / 2;
-
-    pivot.add(halfA.group, capATop, capABot, halfB.group, capBTop, capBBot, crease);
-
-    if (s.orient === 'V') {
-      root.rotation.y = -Math.PI / 2;
+    if (length === 1) {
+      const knotGeometry = new THREE.SphereGeometry(0.07, 10, 6);
+      const tieGeometry = new THREE.TorusGeometry(0.045, 0.013, 6, 12);
+      for (const side of [-1, 1]) {
+        const knot = new THREE.Mesh(knotGeometry, this.sausageMats[RAW]);
+        knot.position.x = side * 0.43;
+        knot.scale.set(0.75, 1, 1);
+        const tie = new THREE.Mesh(tieGeometry, casing);
+        tie.position.x = side * 0.405;
+        tie.rotation.y = Math.PI / 2;
+        pivot.add(knot, tie);
+      }
+    } else {
+      const bandGeometry = new THREE.TorusGeometry(0.11, 0.025, 8, 16);
+      for (let i = 1; i < length; i++) {
+        const band = new THREE.Mesh(bandGeometry, casing);
+        band.position.x = i - length / 2;
+        band.rotation.y = Math.PI / 2;
+        pivot.add(band);
+      }
     }
 
-    const entry = {
-      id: s.id,
-      orient: s.orient,
-      root,
-      pivot,
-      aTopMeshes: [halfA.topMesh, capATop],
-      aBotMeshes: [halfA.botMesh, capABot],
-      bTopMeshes: [halfB.topMesh, capBTop],
-      bBotMeshes: [halfB.botMesh, capBBot],
-    };
-
+    const entry = { root, pivot, segments, radius, casing };
     this._positionSausageImmediate(entry, s);
     return entry;
   }
 
-  _sausageCenterWorld(x, y, orient) {
-    const cx = orient === 'H' ? x + 0.5 : x;
-    const cy = orient === 'V' ? y + 0.5 : y;
-    return new THREE.Vector3(cx - this.boardCenter.x, 0.24, cy - this.boardCenter.z);
+  _sausageCenterWorld(x, y, orient, length) {
+    const offset = (length - 1) / 2;
+    const cx = orient === 'H' ? x + offset : x;
+    const cy = orient === 'V' ? y + offset : y;
+    return new THREE.Vector3(cx - this.boardCenter.x, 0, cy - this.boardCenter.z);
   }
 
   _positionSausageImmediate(entry, s) {
-    const pos = this._sausageCenterWorld(s.x, s.y, s.orient);
+    const pos = this._sausageCenterWorld(s.x, s.y, s.orient, s.segments.length);
     entry.root.position.copy(pos);
-    entry.root.position.y = s.splashed ? -0.65 : 0.24;
-    entry.pivot.rotation.set(0, 0, 0);
-    this._applySausageMaterials(entry, s);
-  }
-
-  _applySausageMaterials(entry, s) {
-    for (const m of entry.aTopMeshes) m.material = this.sausageMats[s.a.top];
-    for (const m of entry.aBotMeshes) m.material = this.sausageMats[s.a.bottom];
-    for (const m of entry.bTopMeshes) m.material = this.sausageMats[s.b.top];
-    for (const m of entry.bBotMeshes) m.material = this.sausageMats[s.b.bottom];
+    entry.root.position.y = s.splashed ? -0.65 : entry.radius;
+    entry.pivot.quaternion.identity();
+    for (const [i, meshes] of entry.segments.entries()) {
+      meshes.top.material = this.sausageMats[s.segments[i].top];
+      meshes.bottom.material = this.sausageMats[s.segments[i].bottom];
+    }
   }
 
   _rebuildSausages(state) {
-    const sharedMaterials = new Set(Object.values(this.sausageMats));
     for (const entry of this.sausageMeshes.values()) {
       const geometries = new Set();
       entry.root.traverse((object) => {
         if (!object.isMesh) return;
         geometries.add(object.geometry);
-        if (!sharedMaterials.has(object.material)) object.material.dispose();
       });
       for (const geometry of geometries) geometry.dispose();
+      entry.casing.dispose();
       this.worldGroup.remove(entry.root);
     }
     this.sausageMeshes.clear();
@@ -863,39 +844,58 @@ export class WurstRenderer {
     });
 
     // 2. Sausage push/roll/butter-slide animations
-    for (const p of events.pushes) {
-      const entry = this.sausageMeshes.get(p.id);
-      const finalS = nextState.sausages.find((s) => s.id === p.id);
-      if (!entry || !finalS) continue;
+    for (const sausage of nextState.sausages) {
+      const entry = this.sausageMeshes.get(sausage.id);
+      const pushes = events.pushes.filter((push) => push.id === sausage.id);
+      if (!entry || !pushes.length) continue;
 
-      const startPos = this._sausageCenterWorld(p.fromX, p.fromY, p.orient);
-      const endPos = this._sausageCenterWorld(p.toX, p.toY, p.orient);
-      const dur = p.butterSlide ? 0.21 : duration;
-
-      // Determine roll direction around local X axis (the sausage's long axis!)
-      // For orient 'H' (long axis = +X): rolling South (+Z) rotates around +X by +PI; North (-Z) by -PI.
-      // For orient 'V' (root rotated -PI/2 around Y, so local +X = world +Z, local +Z = world -X):
-      // rolling West (-X = local +Z) rotates around +X by +PI; East (+X = local -Z) by -PI.
-      let rollAngle = 0;
-      if (p.rolled) {
-        if (p.orient === 'H') rollAngle = p.dir === 2 ? Math.PI : -Math.PI;
-        else rollAngle = p.dir === 3 ? Math.PI : -Math.PI;
-      }
+      const { orient, segments } = sausage;
+      const oneTile = segments.length === 1;
+      const priorRoll = new THREE.Quaternion();
+      const rotation = new THREE.Quaternion();
+      let durationSum = 0;
+      const motions = pushes.map((push) => {
+        const { dir, fromX, fromY, toX, toY, rolled, butterSlide } = push;
+        const from = this._sausageCenterWorld(fromX, fromY, orient, segments.length);
+        const to = this._sausageCenterWorld(toX, toY, orient, segments.length);
+        const dx = DIR_DX[dir];
+        const dz = DIR_DY[dir];
+        // The single-tile Smokie rolls around either axis. Longer links roll around their own axis.
+        const axis = oneTile
+          ? new THREE.Vector3(dz, 0, -dx)
+          : new THREE.Vector3(orient === 'H' ? dz : -dx, 0, 0);
+        const initialRoll = priorRoll.clone();
+        if (rolled) priorRoll.premultiply(rotation.setFromAxisAngle(axis, Math.PI));
+        const dur = butterSlide ? 0.21 : duration;
+        const start = durationSum;
+        durationSum += dur;
+        return { from, to, start, dur, rolled, butterSlide, axis, initialRoll, dx, dz };
+      });
 
       this.animations.push({
         t: 0,
-        dur,
+        dur: durationSum,
         update: (u) => {
-          const ease = 1 - (1 - u) * (1 - u);
-          entry.root.position.x = startPos.x + (endPos.x - startPos.x) * ease;
-          entry.root.position.z = startPos.z + (endPos.z - startPos.z) * ease;
-          entry.root.position.y = 0.24 + (p.rolled ? Math.sin(u * Math.PI) * 0.1 : 0);
-          entry.pivot.rotation.x = rollAngle * ease;
+          const time = u * durationSum;
+          const motion = motions.find(({ start, dur }) => time < start + dur) ?? motions.at(-1);
+          const { from, to, start, dur, rolled, butterSlide, axis, initialRoll, dx, dz } = motion;
+          const progress = THREE.MathUtils.clamp((time - start) / dur, 0, 1);
+          const ease = 1 - (1 - progress) ** 2;
+          const rollProgress = butterSlide ? Math.min(1, progress / 0.65) : ease;
+          entry.root.position.lerpVectors(from, to, ease);
+          if (rolled && butterSlide) {
+            const distance = rollProgress + Math.max(0, (progress - 0.65) / 0.35);
+            entry.root.position.set(from.x + dx * distance, 0, from.z + dz * distance);
+          }
+          entry.root.position.y = entry.radius + (rolled ? Math.sin(rollProgress * Math.PI) * 0.1 : 0);
+          entry.pivot.quaternion.copy(initialRoll);
+          if (rolled) entry.pivot.quaternion.premultiply(rotation.setFromAxisAngle(axis, Math.PI * rollProgress));
         },
         done: () => {
-          this._positionSausageImmediate(entry, finalS);
-          if (p.butterSlide) {
-            this.spawnParticles(endPos.x, 0.25, endPos.z, 0xffe45e, 10, 1.4);
+          this._positionSausageImmediate(entry, sausage);
+          const last = motions.at(-1);
+          if (last.butterSlide) {
+            this.spawnParticles(last.to.x, 0.25, last.to.z, 0xffe45e, 10, 1.4);
           }
         },
       });
@@ -917,12 +917,15 @@ export class WurstRenderer {
     }
   }
 
-  animateBlocked(dir) {
+  animateBlocked(dir, hot = false) {
     if (this.animations.length) return;
     const startX = this.chefGroup.position.x;
     const startZ = this.chefGroup.position.z;
     const bx = DIR_DX[dir] * 0.14;
     const bz = DIR_DY[dir] * 0.14;
+    if (hot) {
+      this.spawnParticles(startX + bx * 5, 0.12, startZ + bz * 5, 0xffb452, 9, 1.6);
+    }
     this.animations.push({
       t: 0,
       dur: 0.11,
@@ -1080,8 +1083,8 @@ export class WurstRenderer {
     if (this.currentState && now - this._lastSmokeAt > 0.25) {
       this._lastSmokeAt = now;
       for (const s of this.currentState.sausages) {
-        if (s.a.top === BURNT || s.a.bottom === BURNT || s.b.top === BURNT || s.b.bottom === BURNT) {
-          const c = this._sausageCenterWorld(s.x, s.y, s.orient);
+        if (isSausageBurnt(s)) {
+          const c = this._sausageCenterWorld(s.x, s.y, s.orient, s.segments.length);
           this.spawnParticles(c.x, 0.4, c.z, 0x333030, 1, 0.75);
         }
       }
