@@ -1,5 +1,5 @@
 // Wurst Game — Pure ES Module Game Engine
-// Zero DOM dependencies. Implements Stephen's Sausage Roll physics + Butter Slide twist,
+// Zero DOM dependencies. Implements sausage-rolling, fork-swing, & Butter Slide physics,
 // exact BFS solver, hint engine, seeded PRNG, daily seed, and procedural level generator.
 
 export const WATER = 0;
