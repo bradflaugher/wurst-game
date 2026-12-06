@@ -64,6 +64,13 @@ let toastTimer = null;
 let activeModal = null;
 let previousFocus = null;
 let gamepadEditing = null;
+let gamepadActive = false;
+
+function setGamepadActive(active) {
+  if (gamepadActive === active) return;
+  gamepadActive = active;
+  document.body.classList.toggle('gamepad-active', active);
+}
 let heldMove = null;
 
 const moveKeys = {
@@ -892,7 +899,9 @@ function wireEvents() {
     t: () => $('btn-theme').click(),
     '?': () => openModal('modal-help'),
   };
+  window.addEventListener('pointerdown', () => setGamepadActive(false), { passive: true });
   window.addEventListener('keydown', (e) => {
+    setGamepadActive(false);
     if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key.toLowerCase();
 
@@ -925,6 +934,8 @@ function wireEvents() {
   window.addEventListener('keyup', (e) => stopHeldMove(e.code || e.key.toLowerCase()));
 
   const gamepad = createGamepadController({
+    onActivity: () => setGamepadActive(true),
+    onDisconnect: () => setGamepadActive(false),
     onMove: (dir) => activeModal ? navigateModal(dir) : handleMoveScreenDir(dir),
     onBack: () => {
       if (gamepadEditing) finishGamepadEditing();
