@@ -185,24 +185,21 @@ function makeSausageTexture(cookState, variant = 2) {
     }
   } else if (cookState === COOKED) {
     // Rich seared skin
-    const grad = ctx.createLinearGradient(0, 0, 0, 128);
+    const grad = ctx.createLinearGradient(0, 0, 128, 0);
     grad.addColorStop(0, pal.cookedEdge);
     grad.addColorStop(0.5, pal.cookedMid);
     grad.addColorStop(1, pal.cookedEdge);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
 
-    // Crisp dark seared grill stripes!
+    // The grill marks taper out along the sides of each face.
     ctx.fillStyle = pal.stripe;
-    for (let y = 16; y < 128; y += 30) {
+    for (let i = 0; i < variant * 2; i++) {
+      const y = 12 + i * 104 / (variant * 2);
       ctx.beginPath();
-      ctx.roundRect(0, y, 128, 9, 4);
+      ctx.roundRect(12 + i % 2 * 5, y, 99 - i % 3 * 6, 6, 3);
       ctx.fill();
     }
-    // Glossy oil sheen highlights
-    ctx.fillStyle = 'rgba(255, 214, 150, 0.25)';
-    ctx.fillRect(0, 4, 128, 6);
-    ctx.fillRect(0, 62, 128, 5);
   } else {
     // Charred burnt charcoal black
     ctx.fillStyle = '#221d1c';
@@ -725,8 +722,6 @@ export class WurstRenderer {
 
     const bit = (material, px, py, pz, w, h, d, tilt = 0, geometry = box) =>
       block(rig, geometry, material, px, py, pz, w, h, d, tilt);
-    block(root, cylinder, mats.wood, 0, 0.045, 0, 0.80, 0.09, 0.80);
-    block(root, cylinder, mats.band, 0, 0.032, 0, 0.81, 0.025, 0.81);
     for (const side of [-1, 1]) {
       bit(mats.boot, side * 0.125, 0.145, 0.05, 0.145, 0.12, 0.245);
       bit(mats.shirt, side * 0.125, 0.24, 0, 0.105, 0.12, 0.14);
@@ -788,21 +783,30 @@ export class WurstRenderer {
       bit(mats.band, 0.207, 1.313, -0.025, 0.071, 0.276, 0.066, -0.49, facets);
     }
 
-    // The steins stay level in the hand while the whole patron sways.
+    const steins = [];
     for (const side of maid ? [-1, 1] : [1]) {
-      const px = side * 0.32;
-      const py = maid ? 0.895 : 0.864;
-      const pz = 0.25;
-      bit(mats.beer, px, py, pz, 0.192, 0.264, 0.19, 0, cylinder);
-      bit(mats.glass, px, py - 0.11, pz, 0.202, 0.052, 0.202, 0, cylinder);
-      bit(mats.glass, px, py + 0.074, pz + 0.088, 0.026, 0.18, 0.017);
-      bit(mats.glass, px - side * 0.095, py - 0.025, pz - 0.023, 0.13, 0.171, 0.12, 0, mugHandle);
-      bit(mats.foam, px, py + 0.141, pz, 0.216, 0.083, 0.205, 0, cylinder);
-      bit(mats.foam, px - side * 0.038, py + 0.181, pz + 0.005, 0.132, 0.097, 0.126, 0, facets);
-      bit(mats.foam, px + side * 0.058, py + 0.109, pz + 0.078, 0.086, 0.112, 0.078, 0, facets);
+      const stein = new THREE.Group();
+      stein.position.set(side * 0.32, maid ? 0.895 : 0.864, 0.25);
+      rig.add(stein);
+      steins.push(stein);
+      const mugBit = (material, px, py, pz, w, h, d, geometry = box) =>
+        block(stein, geometry, material, px, py, pz, w, h, d);
+      mugBit(mats.beer, 0, 0, 0, 0.192, 0.264, 0.19, cylinder);
+      mugBit(mats.glass, 0, -0.11, 0, 0.202, 0.052, 0.202, cylinder);
+      mugBit(mats.glass, 0, 0.074, 0.088, 0.026, 0.18, 0.017);
+      mugBit(mats.glass, -side * 0.095, -0.025, -0.023, 0.13, 0.171, 0.12, mugHandle);
+      mugBit(mats.foam, 0, 0.141, 0, 0.216, 0.083, 0.205, cylinder);
+      mugBit(mats.foam, -side * 0.038, 0.181, 0.005, 0.132, 0.097, 0.126, facets);
+      mugBit(mats.foam, side * 0.058, 0.109, 0.078, 0.086, 0.112, 0.078, facets);
     }
 
-    this.patrons.push({ rig, maid, phase });
+    const soleHeight = 0.145 - 0.12 / 2;
+    for (const part of rig.children) part.position.y -= soleHeight;
+    this.patrons.push({
+      x, y, rig, steins, maid, phase,
+      headHeight: (maid ? 1.17 : 1.46) - soleHeight,
+      bumpStarted: -Infinity,
+    });
     return root;
   }
 
@@ -862,7 +866,7 @@ export class WurstRenderer {
     });
     railGeometry.translate(0, 0, -0.0205);
     const patronColors = {
-      wood: 0x773a1b, band: 0xe1ae54, boot: 0x29211d, shirt: 0xf9edce, leather: 0x70391c,
+      band: 0xe1ae54, boot: 0x29211d, shirt: 0xf9edce, leather: 0x70391c,
       skin: 0xf5b085, rose: 0xe66464, mouth: 0x602c28, felt: 0x32603a, blue: 0x0074c8,
       crimson: 0xb72c45, hair: 0xf5ba48, foam: 0xfff4df, glass: 0xf4cc83,
     };
@@ -962,26 +966,39 @@ export class WurstRenderer {
     // Distinct silhouettes: 1 = cute stubby weenie, 2 = chubby classic bratwurst, 3 = sleek skinny footlong hot dog
     const radius = length === 1 ? 0.22 : length === 2 ? 0.305 : 0.18;
     const endCap = length === 1 ? 0.36 : length === 2 ? 0.44 : 0.46;
-    const joinRadius = length === 3 ? radius * 0.92 : 0.13;
-    const casing = new THREE.MeshStandardMaterial({ color: 0x713429, roughness: 0.78 });
+    const sideSteps = 16;
+    const capSteps = 8;
+    const cap = Array.from({ length: capSteps + 1 }, (_, i) => {
+      const angle = i * Math.PI / (2 * capSteps);
+      const axial = i === capSteps ? 0 : Math.cos(angle);
+      const radial = Math.sin(angle);
+      return { x: endCap - radius + radius * axial, r: radius * radial, axial, radial };
+    });
     const segments = s.segments.map((_, i) => {
       const offset = i - (length - 1) / 2;
-      const roundLeft = i === 0;
-      const roundRight = i === length - 1;
+      // Each internal boundary is an open cylinder edge shared by its two slices.
+      const join = { r: radius, axial: 0, radial: 1 };
       const profile = [
-        [roundLeft ? 0 : joinRadius, roundLeft ? -endCap : -0.5],
-        [roundLeft ? radius * 0.62 : radius * 0.96, roundLeft ? -(endCap - 0.04) : -0.47],
-        [roundLeft ? radius * 0.90 : radius, roundLeft ? -(endCap - 0.13) : -0.40],
-        [radius, -0.14],
-        [radius, 0.14],
-        [roundRight ? radius * 0.90 : radius, roundRight ? (endCap - 0.13) : 0.40],
-        [roundRight ? radius * 0.62 : radius * 0.96, roundRight ? (endCap - 0.04) : 0.47],
-        [roundRight ? 0 : joinRadius, roundRight ? endCap : 0.5],
-      ].map(([r, x]) => new THREE.Vector2(r, x));
+        ...(i === 0 ? cap.map((p) => ({ ...p, x: -p.x, axial: -p.axial })) : [{ ...join, x: -0.5 }]),
+        ...(i === length - 1 ? cap.slice().reverse() : [{ ...join, x: 0.5 }]),
+      ];
+      const points = profile.map(({ r, x }) => new THREE.Vector2(r, x));
 
       const makeSide = (angle) => {
-        const geometry = new THREE.LatheGeometry(profile, 16, angle, Math.PI);
-        geometry.rotateZ(-Math.PI / 2);
+        const geometry = new THREE.LatheGeometry(points, sideSteps, angle, Math.PI);
+        const { position, normal, uv } = geometry.attributes;
+        for (let side = 0; side <= sideSteps; side++) {
+          const phi = angle + side * Math.PI / sideSteps;
+          const sin = side === 0 || side === sideSteps ? 0 : Math.sin(phi);
+          const cos = Math.cos(phi);
+          for (const [ring, { x, r, axial, radial }] of profile.entries()) {
+            const vertex = side * profile.length + ring;
+            position.setXYZ(vertex, x, -r * sin, r * cos);
+            normal.setXYZ(vertex, axial, -radial * sin, radial * cos);
+            // Keep the texture continuous in board space across all tile slices.
+            uv.setY(vertex, (x + offset) / length + 0.5);
+          }
+        }
         const mesh = new THREE.Mesh(geometry, mats[RAW]);
         mesh.position.x = offset;
         mesh.castShadow = true;
@@ -992,7 +1009,9 @@ export class WurstRenderer {
       return { top: makeSide(Math.PI), bottom: makeSide(0) };
     });
 
+    let casing = null;
     if (length === 1) {
+      casing = new THREE.MeshStandardMaterial({ color: 0x713429, roughness: 0.78 });
       // Cute pinched weenie casing knots on both ends
       const knotGeometry = new THREE.SphereGeometry(0.062, 10, 6);
       const tieGeometry = new THREE.TorusGeometry(0.04, 0.012, 6, 12);
@@ -1004,22 +1023,6 @@ export class WurstRenderer {
         tie.position.x = side * (endCap - 0.005);
         tie.rotation.y = Math.PI / 2;
         pivot.add(knot, tie);
-      }
-    } else if (length === 2) {
-      // Classic butcher's twist ring in the middle of the chubby bratwurst
-      const bandGeometry = new THREE.TorusGeometry(joinRadius, 0.028, 8, 16);
-      const band = new THREE.Mesh(bandGeometry, casing);
-      band.position.x = 0;
-      band.rotation.y = Math.PI / 2;
-      pivot.add(band);
-    } else {
-      // Sleek footlong hot dog: subtle sear-divider rings so the 3 thirds read clearly without breaking the sleek silhouette
-      const seamGeometry = new THREE.TorusGeometry(joinRadius, 0.011, 6, 16);
-      for (let i = 1; i < length; i++) {
-        const seam = new THREE.Mesh(seamGeometry, casing);
-        seam.position.x = i - length / 2;
-        seam.rotation.y = Math.PI / 2;
-        pivot.add(seam);
       }
     }
 
@@ -1055,7 +1058,7 @@ export class WurstRenderer {
         geometries.add(object.geometry);
       });
       for (const geometry of geometries) geometry.dispose();
-      entry.casing.dispose();
+      entry.casing?.dispose();
       this.worldGroup.remove(entry.root);
     }
     this.sausageMeshes.clear();
@@ -1231,6 +1234,43 @@ export class WurstRenderer {
     });
   }
 
+  animatePatronBump(x, y) {
+    const patron = this.patrons.find((entry) => entry.x === x && entry.y === y);
+    if (patron) patron.bumpStarted = performance.now() * 0.001;
+    return patron;
+  }
+
+  projectWorldToScreen(x, y, heightOffset = 0) {
+    const point = this._gridToWorld(x, y);
+    point.y = heightOffset;
+    const patron = this.patrons.find((entry) => entry.x === x && entry.y === y);
+    if (patron) patron.rig.localToWorld(point.set(0, heightOffset, 0));
+    this.camera.updateWorldMatrix(true, false);
+    point.project(this.camera);
+    const { left, top, width, height } = this.canvas.getBoundingClientRect();
+    return {
+      x: left + (point.x + 1) * width / 2,
+      y: top + (1 - point.y) * height / 2,
+    };
+  }
+
+  _updatePatrons(now, idleTime) {
+    for (const { rig, steins, maid, phase, bumpStarted } of this.patrons) {
+      const time = idleTime ? idleTime + phase : 0;
+      const hiccup = maid ? 0 : Math.max(0, Math.sin(time * 1.6)) ** 28;
+      const age = now - bumpStarted;
+      const reacting = idleTime && age < 0.55;
+      const bounce = reacting ? Math.sin(Math.PI * Math.min(age / 0.34, 1)) : 0;
+      const wobble = reacting ? Math.sin(age * 34) * (1 - age / 0.55) ** 2 : 0;
+      rig.rotation.z = Math.sin(time * (maid ? 2.7 : 2.1)) * (maid ? 0.026 : 0.067) + 0.15 * wobble;
+      rig.position.y = Math.abs(Math.sin(rig.rotation.z)) * 0.166 + hiccup * 0.066 + bounce * 0.21;
+      for (const [i, stein] of steins.entries()) {
+        stein.rotation.x = 0.28 * wobble;
+        stein.rotation.z = (i === 0 ? -0.24 : 0.24) * wobble;
+      }
+    }
+  }
+
   celebrateVictory() {
     const colors = [0xff595e, 0xffca3a, 0x8ac926, 0x1982c4, 0xffffff];
     for (let i = 0; i < 48; i++) {
@@ -1347,12 +1387,7 @@ export class WurstRenderer {
     }
 
     const idleTime = this.reducedMotion.matches ? 0 : now;
-    for (const { rig, maid, phase } of this.patrons) {
-      const time = idleTime ? idleTime + phase : 0;
-      const hiccup = maid ? 0 : Math.max(0, Math.sin(time * 1.6)) ** 28;
-      rig.rotation.z = Math.sin(time * (maid ? 2.7 : 2.1)) * (maid ? 0.026 : 0.067);
-      rig.position.y = (1 - Math.cos(time * 3.2)) * (maid ? 0.026 : 0.009) + hiccup * 0.066;
-    }
+    this._updatePatrons(now, idleTime);
 
     // Subtle chef hat bob
     if (this.chefHat) {
