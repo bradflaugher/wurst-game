@@ -317,6 +317,7 @@ function updateHUD() {
 
 // --- Level Loading ---
 function loadPuzzle(seed, difficulty, opts = null) {
+  disarmNextConfirm();
   const level = generateLevel(seed, difficulty, opts);
   if (!level) {
     const message = 'No solvable grill found. Try again or change the grill settings.';
@@ -452,6 +453,7 @@ function handleMoveScreenDir(screenDir) {
 }
 
 function handleUndo() {
+  disarmNextConfirm();
   if (undoStack.length === 0) return;
   stopHeldMove();
   closeModals();
@@ -464,6 +466,7 @@ function handleUndo() {
 }
 
 function handleReset() {
+  disarmNextConfirm();
   if (!currentLevel) return;
   stopHeldMove();
   closeModals();
@@ -476,7 +479,35 @@ function handleReset() {
   updateHUD();
 }
 
-function handleNext() {
+let nextConfirmTimer = null;
+
+function setNextButtonLabel(text) {
+  const btn = $('btn-next');
+  if (!btn) return;
+  const textNode = [...btn.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
+  if (textNode) textNode.textContent = text;
+}
+
+function disarmNextConfirm() {
+  if (!nextConfirmTimer) return;
+  clearTimeout(nextConfirmTimer);
+  nextConfirmTimer = null;
+  const btn = $('btn-next');
+  if (btn) btn.classList.remove('confirming');
+  setNextButtonLabel('Next');
+}
+
+function handleNext(force = false) {
+  const unsolved = currentState && currentState.status !== 'won';
+  if (!force && unsolved && !nextConfirmTimer) {
+    const btn = $('btn-next');
+    if (btn) btn.classList.add('confirming');
+    setNextButtonLabel('Skip?');
+    showToast('Click Next again to skip this puzzle', 'warn', 4000);
+    nextConfirmTimer = setTimeout(disarmNextConfirm, 4000);
+    return;
+  }
+  disarmNextConfirm();
   closeModals();
   if (mode === 'daily') {
     loadEndlessLevel(save.levelNum);
@@ -672,7 +703,7 @@ function wireEvents() {
   $('btn-rotate').addEventListener('click', () => renderer.rotateCamera(1));
   $('btn-undo').addEventListener('click', handleUndo);
   $('btn-reset').addEventListener('click', handleReset);
-  $('btn-next').addEventListener('click', handleNext);
+  $('btn-next').addEventListener('click', () => handleNext(false));
 
   const dpad = $('mobile-dpad');
   dpad.addEventListener('pointerdown', (e) => {
@@ -791,7 +822,7 @@ function wireEvents() {
   });
   $('btn-vic-next').addEventListener('click', () => {
     if (performance.now() - modalOpenedAt < 420) return;
-    handleNext();
+    handleNext(true);
   });
 
   const shortcuts = {
@@ -800,7 +831,7 @@ function wireEvents() {
     z: handleUndo,
     backspace: handleUndo,
     r: handleReset,
-    n: handleNext,
+    n: () => handleNext(false),
     h: handleHint,
     m: () => $('btn-mute').click(),
     f: toggleFullscreen,
