@@ -8,7 +8,7 @@ const ICONS = {
   theme: '<circle cx="12" cy="12" r="4.4" fill="var(--accent, currentColor)"/><path d="M12 2.6v2.2m0 14.4v2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6M2.6 12h2.2m14.4 0h2.2M5.1 18.9l1.6-1.6m10.6-10.6 1.6-1.6"/>',
   themeSun: '<circle cx="12" cy="12" r="4.4" fill="var(--accent, currentColor)"/><path d="M12 2.6v2.2m0 14.4v2.2M5.1 5.1l1.6 1.6m10.6 10.6 1.6 1.6M2.6 12h2.2m14.4 0h2.2M5.1 18.9l1.6-1.6m10.6-10.6 1.6-1.6"/>',
   themeMoon: '<path fill="var(--accent, currentColor)" d="M19.4 14.6A7.8 7.8 0 0 1 9.4 4.6a8 8 0 1 0 10 10Z"/><path d="M17.5 4.2v3.2m-1.6-1.6h3.2"/>',
-  themeFrost: '<path d="M12 3v18M4.2 7.5l15.6 9m0-9-15.6 9"/><path stroke="var(--accent, currentColor)" d="m9.6 5.2 2.4 2 2.4-2m-4.8 13.6 2.4-2 2.4 2"/>',
+  themeFrost: '<path stroke-width="1.8" d="M12 2.5v19M3.8 7.25l16.4 9.5m0-9.5-16.4 9.5"/><path stroke="var(--accent, currentColor)" stroke-width="1.7" d="m9.5 4.8 2.5 2.2 2.5-2.2m-5 14.4 2.5-2.2 2.5 2.2M4.5 10.6l3.1-.8-.8-3.1m12.7 6.7-3.1.8.8 3.1m0-10.6-.8 3.1 3.1.8M4.5 13.4l3.1.8-.8 3.1"/><circle cx="12" cy="12" r="1.8" fill="var(--accent, currentColor)" stroke="none"/>',
   soundOn: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="M16 9a4.3 4.3 0 0 1 0 6m2.6-9a8.5 8.5 0 0 1 0 12"/>',
   soundOff: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="m16 9 5.5 6m0-6L16 15"/>',
   rotate: '<path d="M3 14a9 9 0 0 1 16-6l1.5 2.5m0-5v5h-5"/><path stroke="var(--accent, currentColor)" d="m12 10 8 6-8 5-8-5 8-6Z"/>',
