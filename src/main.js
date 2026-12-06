@@ -880,6 +880,8 @@ function wireEvents() {
     onReset: () => { if (!activeModal) handleReset(); },
     onHint: () => { if (!activeModal) handleHint(); },
     onRotate: (delta) => { if (!activeModal) renderer.rotateCamera(delta); },
+    onCameraOrbit: (dx, dy, dt) => { if (!activeModal) renderer.orbitCamera(dx, dy, dt); },
+    onCameraReset: () => { if (!activeModal) renderer.resetCamera(); },
     onConfirm: confirmGamepad,
     onHelp: () => activeModal?.id === 'modal-help' ? closeModals() : openModal('modal-help', true),
     onMenu: () => activeModal ? closeModals() : openModal('modal-difficulty', true),

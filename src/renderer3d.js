@@ -245,11 +245,14 @@ export class WurstRenderer {
     this.renderer.toneMappingExposure = 1.08;
 
     // Camera orbit state
-    this.targetYaw = 0.34;
-    this.currentYaw = 0.34;
+    this.defaultYaw = 0.34;
+    this.defaultPitch = 0.76;
+    this.targetYaw = this.defaultYaw;
+    this.currentYaw = this.defaultYaw;
     this.boardCenter = new THREE.Vector3(0, 0, 0);
     this.cameraBounds = null;
-    this.cameraPitch = 0.76;
+    this.cameraPitch = this.defaultPitch;
+    this.targetPitch = this.defaultPitch;
     this.cameraFocus = new THREE.Vector3(0, 0.4, 0);
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -650,9 +653,33 @@ export class WurstRenderer {
   }
 
   rotateCamera(delta) {
-    this.targetYaw -= delta * (Math.PI / 2);
+    const snapped = Math.round((this.defaultYaw - this.targetYaw) / (Math.PI / 2));
+    this.targetYaw = this.defaultYaw - (snapped + delta) * (Math.PI / 2);
+    this.targetPitch = this.defaultPitch;
     if (this.reducedMotion.matches) {
       this.currentYaw = this.targetYaw;
+      this.cameraPitch = this.targetPitch;
+      this._positionCamera();
+    }
+  }
+
+  orbitCamera(dx, dy, dt = 1 / 60) {
+    this.targetYaw -= dx * 2.4 * dt;
+    this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + dy * 1.45 * dt, 0.45, 1.28);
+    if (this.reducedMotion.matches) {
+      this.currentYaw = this.targetYaw;
+      this.cameraPitch = this.targetPitch;
+      this._positionCamera();
+    }
+  }
+
+  resetCamera() {
+    const snapped = Math.round((this.defaultYaw - this.targetYaw) / (Math.PI / 2));
+    this.targetYaw = this.defaultYaw - snapped * (Math.PI / 2);
+    this.targetPitch = this.defaultPitch;
+    if (this.reducedMotion.matches) {
+      this.currentYaw = this.targetYaw;
+      this.cameraPitch = this.targetPitch;
       this._positionCamera();
     }
   }
@@ -1378,11 +1405,17 @@ export class WurstRenderer {
     const now = performance.now() * 0.001;
 
     // Fit during the orbit too, when the deck presents a wider diagonal.
-    if (this.currentYaw !== this.targetYaw) {
-      const remaining = this.targetYaw - this.currentYaw;
-      this.currentYaw = Math.abs(remaining) < 0.001
-        ? this.targetYaw
-        : this.currentYaw + remaining * (1 - Math.exp(-dt * 14));
+    if (this.currentYaw !== this.targetYaw || this.cameraPitch !== this.targetPitch) {
+      if (this.reducedMotion.matches) {
+        this.currentYaw = this.targetYaw;
+        this.cameraPitch = this.targetPitch;
+      } else {
+        const remYaw = this.targetYaw - this.currentYaw;
+        const remPitch = this.targetPitch - this.cameraPitch;
+        const factor = 1 - Math.exp(-dt * 14);
+        this.currentYaw = Math.abs(remYaw) < 0.001 ? this.targetYaw : this.currentYaw + remYaw * factor;
+        this.cameraPitch = Math.abs(remPitch) < 0.001 ? this.targetPitch : this.cameraPitch + remPitch * factor;
+      }
       this._positionCamera();
     }
 
