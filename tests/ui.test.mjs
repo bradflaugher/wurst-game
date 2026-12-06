@@ -80,13 +80,14 @@ test('canonical URL, social preview, and manifest match their shipped assets', (
   assert.equal(pngDimensions('.' + imageUrl.pathname),
     `${meta('og:image:width')}x${meta('og:image:height')}`);
 
-  const manifest = JSON.parse(read(html.match(/rel="manifest" href="([^"]+)"/)[1]));
+  const stripQuery = (ref) => ref.split('?')[0];
+  const manifest = JSON.parse(read(stripQuery(html.match(/rel="manifest" href="([^"]+)"/)[1])));
   for (const field of ['id', 'start_url', 'scope']) {
     assert.equal(new URL(manifest[field], canonical).href, canonical);
   }
   assert.equal(manifest.display, 'standalone');
   for (const entry of manifest.icons.filter((icon) => icon.type === 'image/png')) {
-    assert.equal(pngDimensions(entry.src), entry.sizes);
+    assert.equal(pngDimensions(stripQuery(entry.src)), entry.sizes);
   }
 });
 
