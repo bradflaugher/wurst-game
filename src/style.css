@@ -481,8 +481,14 @@ button, summary { touch-action: manipulation; }
 }
 
 .dock-btn .hud-icon { color: var(--muted); }
-#btn-next { border-color: var(--edge); background: var(--wash); }
-#btn-next .hud-icon { color: var(--accent); }
+.dock-btn:hover:not(:disabled) .hud-icon { color: var(--accent); }
+.dock-btn.confirming {
+  border-color: var(--hot);
+  background: var(--wash);
+  color: var(--ink);
+  box-shadow: var(--bevel), var(--heat-glow);
+}
+.dock-btn.confirming .hud-icon { color: var(--hot); }
 .dock-btn:disabled { opacity: .5; cursor: default; }
 
 .dock-hint {
@@ -750,7 +756,7 @@ button, summary { touch-action: manipulation; }
     color: var(--ink);
   }
 
-  #btn-next:hover, .primary-btn:hover { box-shadow: var(--bevel), var(--heat-glow); }
+  .primary-btn:hover { box-shadow: var(--bevel), var(--heat-glow); }
 }
 
 button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
