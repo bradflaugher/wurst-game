@@ -65,11 +65,21 @@ let activeModal = null;
 let previousFocus = null;
 let gamepadEditing = null;
 let gamepadActive = false;
+let dockHintTimer = null;
+
+function wakeDockHint() {
+  const el = document.querySelector('.dock-hint');
+  if (!el) return;
+  el.classList.remove('is-dimmed');
+  clearTimeout(dockHintTimer);
+  dockHintTimer = setTimeout(() => el.classList.add('is-dimmed'), 6000);
+}
 
 function setGamepadActive(active) {
   if (gamepadActive === active) return;
   gamepadActive = active;
   document.body.classList.toggle('gamepad-active', active);
+  wakeDockHint();
 }
 let heldMove = null;
 
@@ -960,6 +970,7 @@ function boot() {
   applyTheme(save.theme);
   applyMute(save.muted);
   syncFullscreen();
+  wakeDockHint();
   wireEvents();
 
   const params = new URLSearchParams(window.location.search);
