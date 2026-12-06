@@ -1,13 +1,29 @@
-/* Seasoned iron surfaces and ember-lit controls. */
+@font-face {
+  font-family: 'Germania One';
+  src: url('./fonts/germania-one-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Dark oak, cast iron, and Bavarian lozenges. */
 :root {
   color-scheme: dark;
-  --rounded: ui-rounded, 'SF Pro Rounded', Nunito, system-ui, -apple-system, sans-serif;
+  --sans: system-ui, -apple-system, sans-serif;
+  --tavern: 'Germania One', Georgia, serif;
+  --bavarian-blue: #0074c8;
+  --bavarian-white: #f5f2e8;
+  --brass: #bc9051;
+  --lozenges: conic-gradient(from 45deg, var(--bavarian-blue) 0 25%, var(--bavarian-white) 0 50%,
+    var(--bavarian-blue) 0 75%, var(--bavarian-white) 0) center / 28px 12px;
+  --oak-grain: repeating-linear-gradient(2deg, transparent 0 3px,
+    rgb(255 207 153 / 3%) 4px, rgb(0 0 0 / 15%) 5px, transparent 7px 10px);
   --ink: #fbf1e2;
   --muted: #dbbcaa;
-  --iron: rgba(32, 23, 19, 0.88);
+  --iron: #2a1a13;
   --solid: #251a15;
   --recess: #1b120e;
-  --edge: rgba(242, 146, 56, 0.30);
+  --edge: rgb(211 158 79 / 55%);
   --rule: rgb(247 167 111 / 19%);
   --sheen: rgb(255 192 140 / 13%);
   --accent: #f5a93b;
@@ -25,7 +41,7 @@
 [data-theme="biergarten"] {
   --ink: #fff0d7;
   --muted: #dec3a1;
-  --iron: rgba(26, 17, 13, 0.90);
+  --iron: #281912;
   --solid: #261912;
   --recess: #170e0a;
   --edge: rgb(220 157 73 / 43%);
@@ -39,7 +55,7 @@
 [data-theme="frost"] {
   --ink: #e3eef8;
   --muted: #bdcfdf;
-  --iron: rgba(21, 29, 41, 0.88);
+  --iron: #22252b;
   --solid: #182330;
   --recess: #101824;
   --edge: rgb(182 210 238 / 43%);
@@ -62,9 +78,9 @@ html, body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #1b9ce0;
+  background: #8dd5f4;
   color: var(--ink);
-  font: 500 15px/1.45 var(--rounded);
+  font: 500 15px/1.45 var(--sans);
   font-variant-numeric: tabular-nums;
   user-select: none;
 }
@@ -132,6 +148,17 @@ button, summary { touch-action: manipulation; }
   box-shadow: var(--bevel), var(--shadow);
 }
 
+.brand, .scoreboard, .action-cluster, .dock-controls {
+  border: 4px solid transparent;
+  border-inline-width: 1px;
+  background:
+    var(--oak-grain) padding-box,
+    linear-gradient(164deg, var(--sheen), transparent 74%) padding-box,
+    linear-gradient(var(--iron), var(--recess)) padding-box,
+    var(--lozenges) border-box;
+  box-shadow: inset 0 0 0 1px var(--brass), inset 0 2px 6px rgb(0 0 0 / 39%), var(--shadow);
+}
+
 .stat-k, .mini-k, .btn-lbl, .dock-btn, .daily-date-line {
   font-weight: 800;
   letter-spacing: .075em;
@@ -156,7 +183,7 @@ button, summary { touch-action: manipulation; }
   align-items: center;
   gap: 10px;
   min-height: 56px;
-  padding: 5px 13px 5px 6px;
+  padding: 3px 13px 3px 7px;
   border-radius: 16px;
   white-space: nowrap;
 }
@@ -176,14 +203,12 @@ button, summary { touch-action: manipulation; }
 .brand-mark .hud-icon { width: 30px; height: 30px; }
 
 .brand-title {
-  font-size: 24px;
-  font-weight: 950;
-  line-height: .92;
-  letter-spacing: -.04em;
-  text-transform: uppercase;
+  margin: 0;
+  font: 400 32px/.97 var(--tavern);
+  text-shadow: 0 2px 0 var(--recess);
 }
 
-.brand-title span { color: var(--accent); }
+.brand-title span { color: #ffd68a; }
 
 .action-cluster {
   grid-area: menu;
@@ -191,7 +216,7 @@ button, summary { touch-action: manipulation; }
   display: flex;
   align-items: center;
   gap: 3px;
-  padding: 5px;
+  padding: 3px 5px;
   pointer-events: auto;
 }
 
@@ -238,10 +263,7 @@ button, summary { touch-action: manipulation; }
   display: grid;
   grid-template-columns: 1fr repeat(3, 1.05fr) .9fr 1.9fr;
   width: min(100%, 448px);
-  padding: 9px 5px 10px;
-  background:
-    repeating-linear-gradient(120deg, transparent 0 6px, rgb(0 0 0 / 12%) 6px 7px),
-    var(--surface);
+  padding: 7px 5px 8px;
 }
 
 .stat {
@@ -265,14 +287,28 @@ button, summary { touch-action: manipulation; }
   line-height: 1;
 }
 
+#hud-level.stat-v-compact {
+  width: 100%;
+  overflow: hidden;
+  font-size: clamp(11px, 1.45vw, 14px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .stat-diff .stat-v { font-size: 14px; line-height: 1.12; }
-:is(.stat-streak, .stat-seared) .stat-v { color: var(--accent); }
+:is(.stat-target, .stat-streak, .stat-seared) .stat-v {
+  color: #ffc269;
+  text-shadow: 0 0 12px rgb(251 117 42 / 62%), 0 1px 0 #4b210f;
+}
 
 @media (min-width: 1080px) {
   .top-bar {
+    column-gap: 14px;
     grid-template: "brand score menu" auto / minmax(0, 1fr) minmax(0, 448px) minmax(0, 1fr);
     padding-top: max(24px, env(safe-area-inset-top));
   }
+
+  .action-cluster .icon-btn { gap: 5px; }
 }
 
 /* Stage and camera controls */
@@ -331,9 +367,11 @@ button, summary { touch-action: manipulation; }
 .mobile-dpad::before {
   width: 100%;
   height: 100%;
-  border: 1px solid var(--edge);
-  background: radial-gradient(circle, var(--wash), var(--recess) 78%);
-  box-shadow: var(--bevel), var(--shadow);
+  border: 3px solid transparent;
+  background:
+    radial-gradient(circle, var(--wash), var(--recess) 78%) padding-box,
+    var(--lozenges) border-box;
+  box-shadow: inset 0 0 0 1px var(--brass), var(--shadow);
 }
 
 .mobile-dpad::after {
@@ -356,14 +394,14 @@ button, summary { touch-action: manipulation; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--brass);
   border-radius: inherit;
-  background: var(--key-face);
-  box-shadow: var(--bevel), var(--shadow);
+  background: radial-gradient(ellipse at 50% 0, rgb(253 198 100 / 14%), transparent 75%), var(--key-face);
+  box-shadow: inset 0 1px 0 rgb(255 220 140 / 30%), inset 0 -4px 0 rgb(0 0 0 / 34%), var(--shadow);
   content: "";
 }
 
-.dpad-btn .hud-icon { width: 23px; height: 23px; }
+.dpad-btn .hud-icon { width: 23px; height: 23px; filter: drop-shadow(0 2px 0 var(--recess)); }
 .dpad-up { grid-area: 1 / 2; border-radius: 17px 17px 7px 7px; }
 .dpad-down { grid-area: 3 / 2; border-radius: 7px 7px 17px 17px; }
 .dpad-left { grid-area: 2 / 1; border-radius: 17px 7px 7px 17px; }
@@ -392,7 +430,7 @@ button, summary { touch-action: manipulation; }
 .dock-controls {
   display: flex;
   gap: 4px;
-  padding: 5px;
+  padding: 3px 5px;
   pointer-events: auto;
 }
 
@@ -452,9 +490,9 @@ button, summary { touch-action: manipulation; }
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  border: 1px solid var(--edge);
+  border: 1px solid var(--brass);
   border-radius: 18px;
-  background: var(--solid);
+  background: var(--oak-grain), var(--solid);
   box-shadow: var(--bevel), 0 20px 58px rgb(11 8 8 / 54%);
   scrollbar-color: var(--edge) var(--solid);
   pointer-events: auto;
@@ -470,22 +508,24 @@ button, summary { touch-action: manipulation; }
   align-items: center;
   gap: 11px;
   padding: 12px var(--modal-x);
-  border-top: 3px solid var(--hot);
-  border-bottom: 1px solid var(--rule);
-  background: var(--key-face);
+  border-top: 6px solid transparent;
+  border-bottom: 1px solid var(--brass);
+  background:
+    var(--oak-grain) padding-box,
+    linear-gradient(165deg, var(--iron), var(--recess)) padding-box,
+    var(--lozenges) border-box;
 }
 
 .modal-head h2 {
   flex: 1;
   margin: 0;
-  font-size: clamp(18px, 4vw, 24px);
-  font-weight: 850;
-  letter-spacing: -.02em;
-  line-height: 1.15;
+  font: 400 clamp(23px, 5vw, 30px)/1.05 var(--tavern);
+  color: #ffe8bc;
+  text-shadow: 0 2px 0 var(--recess);
 }
 
 .modal-mark { color: var(--accent); }
-.modal-mark .hud-icon { width: 23px; height: 23px; }
+.modal-mark .hud-icon { width: 25px; height: 25px; }
 
 .modal-close {
   flex: none;
@@ -653,15 +693,20 @@ button, summary { touch-action: manipulation; }
   place-items: center;
   width: 68px;
   height: 68px;
-  border: 1px solid var(--hot);
+  border: 5px solid transparent;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--wash), var(--recess));
-  box-shadow: inset 0 0 0 4px var(--recess), inset 0 0 0 5px var(--rule), var(--heat-glow);
+  background: radial-gradient(circle, var(--wash), var(--recess)) padding-box, var(--lozenges) border-box;
+  box-shadow: inset 0 0 0 1px var(--brass), var(--heat-glow);
   color: var(--accent);
 }
 
 .vic-crest .hud-icon { width: 34px; height: 34px; }
-#vic-medal { margin: 0; color: var(--accent); font-size: 21px; font-weight: 850; }
+#vic-medal {
+  margin: 0;
+  color: #ffd68a;
+  font: 400 28px/1.12 var(--tavern);
+  text-shadow: 0 2px 0 var(--recess);
+}
 .vic-body .modal-actions { justify-content: center; }
 
 /* Shared interaction states */
@@ -698,7 +743,7 @@ button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
   }
 
   .brand { gap: 6px; min-height: 49px; padding: 4px 7px 4px 4px; border-radius: 12px; }
-  .brand-title { font-size: clamp(14px, 4.1vw, 19px); }
+  .brand-title { font-size: clamp(16px, 5vw, 21px); }
   .brand-title span { display: block; }
   .brand-mark { width: clamp(27px, 8vw, 36px); height: clamp(27px, 8vw, 36px); }
   .brand-mark .hud-icon { width: 84%; height: 84%; }
@@ -730,7 +775,7 @@ button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 720px) {
   .top-bar { grid-template: "brand score menu" auto / auto minmax(0, 1fr) auto; }
   .brand { min-height: 48px; }
-  .brand-title { font-size: 19px; }
+  .brand-title { font-size: 23px; }
   .brand-mark { width: 34px; height: 34px; }
   .brand-mark .hud-icon { width: 25px; height: 25px; }
   .btn-lbl { display: none; }
