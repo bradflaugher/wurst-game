@@ -495,7 +495,12 @@ button, summary { touch-action: manipulation; }
   font-weight: 700;
   text-align: center;
   text-shadow: 0 1px 3px #132131, 0 1px 6px #132131;
+  opacity: 0.92;
+  transition: opacity 420ms ease;
+  pointer-events: auto;
 }
+.dock-hint.is-dimmed { opacity: 0.44; }
+.dock-hint:hover { opacity: 0.96; }
 
 .dock-hint kbd { font: inherit; }
 .dock-hint .hint-sep { margin-inline: 4px; }
