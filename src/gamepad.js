@@ -59,9 +59,11 @@ export function createGamepadController(handlers) {
       return;
     }
 
+    const hadPads = padStates.size > 0;
     for (const index of padStates.keys()) {
       if (!pads[index]?.connected) padStates.delete(index);
     }
+    if (hadPads && padStates.size === 0) handlers.onDisconnect?.();
     for (const pad of pads) {
       if (!pad?.connected || pad.mapping !== 'standard') continue;
       let state = padStates.get(pad.index);
@@ -78,6 +80,7 @@ export function createGamepadController(handlers) {
         } else if (!state.buttons.has(index)) {
           state.buttons.add(index);
           if (!acted && action) {
+            handlers.onActivity?.();
             action();
             acted = true;
           }
@@ -90,11 +93,15 @@ export function createGamepadController(handlers) {
       state.dir = dir;
       if (dir && (changed || now >= state.repeatAt)) {
         state.repeatAt = now + (changed || acted ? REPEAT_DELAY : REPEAT_INTERVAL);
-        if (!acted) handlers.onMove?.(dir);
+        if (!acted) {
+          handlers.onActivity?.();
+          handlers.onMove?.(dir);
+        }
       }
 
       const cam = rightStickVector(pad);
       if (!acted && cam && dt > 0) {
+        handlers.onActivity?.();
         handlers.onCameraOrbit?.(cam.x, cam.y, dt);
       }
     }

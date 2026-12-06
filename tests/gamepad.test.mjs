@@ -70,7 +70,11 @@ test('gamepad moves immediately, repeats holds, and handles menu buttons once pe
     assert.equal(events.length, 9);
     const orbits = [];
     let resets = 0;
+    let activities = 0;
+    let disconnects = 0;
     const camController = createGamepadController({
+      onActivity: () => { activities += 1; },
+      onDisconnect: () => { disconnects += 1; },
       onCameraOrbit: (x, y, dt) => orbits.push({ x, y, dt }),
       onCameraReset: () => { resets += 1; },
     });
@@ -79,15 +83,22 @@ test('gamepad moves immediately, repeats holds, and handles menu buttons once pe
     camController.start();
     nextFrame(920);
     assert.equal(orbits.length, 0);
+    assert.equal(activities, 0);
 
     gamepad.axes = [0, 0, 0.9, -0.5];
     nextFrame(940);
     assert.equal(orbits.length, 1);
     assert.ok(orbits[0].x > 0 && orbits[0].y < 0 && orbits[0].dt > 0);
+    assert.equal(activities, 1);
 
     gamepad.buttons[11].pressed = true;
     nextFrame(960);
     assert.equal(resets, 1);
+    assert.equal(activities, 2);
+
+    gamepad.connected = false;
+    nextFrame(980);
+    assert.equal(disconnects, 1);
     camController.stop();
 
     controller.stop();
