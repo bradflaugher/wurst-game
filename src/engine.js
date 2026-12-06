@@ -226,6 +226,12 @@ function isPerpendicular(orient, dir) {
   return dir === 1 || dir === 3;
 }
 
+function hitsPatron(grid, x, y, events) {
+  if (tileAt(grid, x, y) !== WALL) return false;
+  if (events) events.bumpedPatron = { x, y };
+  return true;
+}
+
 /**
  * Push a set of sausages (by index) in direction `dir`, with chain pushing + Butter Slide twist.
  */
@@ -233,8 +239,8 @@ function pushSausagesInPlace(grid, sausages, initialIdx, dir, blockX1, blockY1, 
   const dx = DIR_DX[dir];
   const dy = DIR_DY[dir];
 
-  const isBlocked = (x, y) =>
-    tileAt(grid, x, y) === WALL ||
+  const isBlocked = (x, y, blockingEvents) =>
+    hitsPatron(grid, x, y, blockingEvents) ||
     (x === blockX1 && y === blockY1) ||
     (x === blockX2 && y === blockY2);
 
@@ -243,7 +249,7 @@ function pushSausagesInPlace(grid, sausages, initialIdx, dir, blockX1, blockY1, 
     for (const [x, y] of sausageCells(sausages[idx])) {
       const nx = x + dx;
       const ny = y + dy;
-      if (isBlocked(nx, ny)) return false;
+      if (isBlocked(nx, ny, events)) return false;
       const hit = findSausageAt(sausages, nx, ny, -1, moving);
       if (hit !== -1) moving.add(hit);
     }
@@ -306,14 +312,18 @@ export function step(state, inputDir, recordEvents = true) {
   }
 
   const { x, y, dir } = state.player;
+  const dx = DIR_DX[inputDir];
+  const dy = DIR_DY[inputDir];
   const walking = inputDir === dir || inputDir === (dir + 2) % 4;
   if (walking) {
-    const tile = tileAt(state.grid, x + DIR_DX[inputDir], y + DIR_DY[inputDir]);
+    const tile = tileAt(state.grid, x + dx, y + dy);
     if (!isWalkable(tile)) {
+      const events = recordEvents ? { blocked: true, reason: tile === GRILL ? 'hot' : 'terrain' } : null;
+      if (events && tile === WALL) events.bumpedPatron = { x: x + dx, y: y + dy };
       return {
         moved: false,
         state,
-        events: recordEvents ? { blocked: true, reason: tile === GRILL ? 'hot' : 'terrain' } : null,
+        events,
       };
     }
   }
@@ -321,8 +331,6 @@ export function step(state, inputDir, recordEvents = true) {
   const next = cloneState(state);
   const { grid, player, sausages } = next;
   const oldDir = player.dir;
-  const dx = DIR_DX[inputDir];
-  const dy = DIR_DY[inputDir];
 
   const events = recordEvents
     ? {
@@ -346,7 +354,7 @@ export function step(state, inputDir, recordEvents = true) {
     const nfx = nx + dx;
     const nfy = ny + dy;
 
-    if (tileAt(grid, nfx, nfy) === WALL) {
+    if (hitsPatron(grid, nfx, nfy, events)) {
       return { moved: false, state, events: events ? { ...events, blocked: true } : null };
     }
 
@@ -386,7 +394,7 @@ export function step(state, inputDir, recordEvents = true) {
     const tx = player.x + dx;
     const ty = player.y + dy;
 
-    if (tileAt(grid, cx, cy) === WALL || tileAt(grid, tx, ty) === WALL) {
+    if (hitsPatron(grid, cx, cy, events) || hitsPatron(grid, tx, ty, events)) {
       return { moved: false, state, events: events ? { ...events, blocked: true } : null };
     }
 

@@ -63,6 +63,7 @@ test('the chef cannot spawn on a grill or step onto one in either direction', ()
     const blocked = step(state, dir);
     assert.equal(blocked.moved, false);
     assert.equal(blocked.events.reason, 'hot');
+    assert.equal(blocked.events.bumpedPatron, undefined);
     assert.strictEqual(blocked.state, state);
     assert.equal(state.moves, 0);
   }
@@ -117,6 +118,31 @@ test('the fork swings across a grill corner and reaches over water', () => {
   assert.equal(push.events.pushes[0].rolled, true);
 });
 
+test('a blocked move reports the patron hit by the chef, fork, swing, or sausage', () => {
+  const sausage = (x, y, length = 1) => ({ x, y, orient: 'H', segments: rawSegments(length) });
+  const cases = [
+    { name: 'chef walking forward', facing: 1, input: 1, wall: [3, 2] },
+    { name: 'chef walking backward', facing: 1, input: 3, wall: [1, 2] },
+    { name: 'fork straight ahead', facing: 1, input: 1, wall: [4, 2] },
+    { name: 'fork swing corner', facing: 0, input: 1, wall: [3, 1] },
+    { name: 'fork swing target', facing: 0, input: 1, wall: [3, 2] },
+    { name: 'forward push with a chain', facing: 1, input: 1, wall: [7, 2], sausages: [sausage(4, 2), sausage(5, 2, 2)] },
+    { name: 'backward push', facing: 1, input: 3, wall: [0, 2], sausages: [sausage(1, 2)] },
+    { name: 'corner swing push', facing: 0, input: 1, wall: [4, 1], sausages: [sausage(3, 1)] },
+    { name: 'target swing push', facing: 0, input: 1, wall: [4, 3], sausages: [sausage(3, 2, 2)] },
+  ];
+  for (const { name, facing, input, wall: [x, y], sausages = [] } of cases) {
+    const rows = Array.from({ length: 5 }, () => Array(8).fill('#'));
+    rows[y][x] = 'W';
+    const state = createInitialState(makeLevel(rows, { x: 2, y: 2, dir: facing }, sausages));
+    const result = step(state, input);
+    assert.equal(result.moved, false, name);
+    assert.strictEqual(result.state, state, name);
+    assert.deepEqual(result.events.bumpedPatron, { x, y }, name);
+    assert.equal(step(state, input, false).events, null, name);
+  }
+});
+
 test('a Smokie flips and rolls exactly one tile in all four directions', () => {
   for (let dir = 0; dir < 4; dir++) {
     const dx = DIR_DX[dir];
@@ -149,6 +175,7 @@ test('a Smokie slides two tiles without flipping on butter and rolls if the slid
     assert.deepEqual(result.state.sausages[0].segments, [{ top: slid ? COOKED : RAW, bottom: COOKED }]);
     assert.equal(result.events.pushes[0].rolled, !slid);
     assert.equal(result.events.pushes[0].butterSlide, slid);
+    assert.equal(result.events.bumpedPatron, undefined);
     assert.equal(result.state.status, slid ? 'won' : 'playing');
   }
 });

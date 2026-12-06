@@ -74,6 +74,42 @@ const moveKeys = {
 // --- Renderer ---
 const canvas = $('game-canvas');
 const renderer = new WurstRenderer(canvas, save.theme);
+const patronSpeech = $('patron-speech');
+const patronLines = {
+  tipsy: ["Prost!", "Hicks!", "O'zapft is!", "Mein Bier!", "Hoppla!", "Noch eins!", "Vorsicht!"],
+  maid: ['Achtung!', 'Platz da!', 'Servus!', 'Heiß!', 'Zwei Maß!', 'Upsi!', 'Wunderbar!'],
+};
+const patronLineIndex = { tipsy: 0, maid: 0 };
+let patronSpeechFrame;
+
+function hidePatronSpeech() {
+  patronSpeech.hidden = true;
+  cancelAnimationFrame(patronSpeechFrame);
+}
+
+function reactToPatronBump({ x, y }) {
+  const patron = renderer.animatePatronBump(x, y);
+  if (!patron) return;
+  sound.playPatronBump(patron.maid);
+
+  hidePatronSpeech();
+  const type = patron.maid ? 'maid' : 'tipsy';
+  const lines = patronLines[type];
+  const index = patronLineIndex[type];
+  patronSpeech.textContent = lines[index];
+  patronLineIndex[type] = (index + 1) % lines.length;
+
+  const followPatron = () => {
+    const screen = renderer.projectWorldToScreen(x, y, patron.headHeight + 0.08);
+    patronSpeech.style.left = `${screen.x}px`;
+    patronSpeech.style.top = `${screen.y}px`;
+    patronSpeechFrame = requestAnimationFrame(followPatron);
+  };
+  // Resolve the hidden state so consecutive bumps restart the pop-in.
+  void patronSpeech.offsetWidth;
+  patronSpeech.hidden = false;
+  followPatron();
+}
 
 const THEME_ICONS = {
   cove: 'themeSun',
@@ -295,6 +331,7 @@ function loadPuzzle(seed, difficulty, opts = null) {
   }
   stopHeldMove();
   hideToast();
+  hidePatronSpeech();
   closeModals();
   currentLevel = level;
   currentState = createInitialState(currentLevel);
@@ -365,8 +402,11 @@ function handleMoveScreenDir(screenDir) {
   const res = step(prevState, worldDir, true);
 
   if (!res.moved) {
-    const hot = res.events.reason === 'hot';
-    if (hot) {
+    const { bumpedPatron, reason } = res.events;
+    const hot = reason === 'hot';
+    if (bumpedPatron) {
+      reactToPatronBump(bumpedPatron);
+    } else if (hot) {
       sound.playSizzle();
       showToast('Too hot!', 'danger', 900);
     } else sound.playBlocked();
@@ -416,6 +456,7 @@ function handleUndo() {
   stopHeldMove();
   closeModals();
   hideToast();
+  hidePatronSpeech();
   currentState = undoStack.pop();
   renderer.syncStateImmediate(currentState);
   sound.playUndo();
@@ -427,6 +468,7 @@ function handleReset() {
   stopHeldMove();
   closeModals();
   hideToast();
+  hidePatronSpeech();
   currentState = createInitialState(currentLevel);
   undoStack = [];
   renderer.syncStateImmediate(currentState);
@@ -585,6 +627,7 @@ async function toggleFullscreen() {
 
 // --- Event Listeners ---
 function wireEvents() {
+  patronSpeech.addEventListener('animationend', hidePatronSpeech);
   const layoutObserver = new ResizeObserver(fitViewport);
   [canvas, $('top-bar'), $('bottom-dock'), $('mobile-dpad')].forEach((el) => layoutObserver.observe(el));
   window.addEventListener('resize', fitViewport);

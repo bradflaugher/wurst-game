@@ -1,25 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#38b6f5"/>
-      <stop offset="100%" stop-color="#137cc0"/>
+    <linearGradient id="oak" x2="0%" y2="100%">
+      <stop stop-color="#56311d"/>
+      <stop offset="1" stop-color="#24130d"/>
     </linearGradient>
-    <linearGradient id="wurst" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e07c38"/>
-      <stop offset="100%" stop-color="#a84414"/>
+    <linearGradient id="coals" x2="12%" y2="100%">
+      <stop stop-color="#3c2119"/>
+      <stop offset=".6" stop-color="#b73b13"/>
+      <stop offset="1" stop-color="#fa911c"/>
+    </linearGradient>
+    <linearGradient id="brat" x2="0%" y2="100%">
+      <stop stop-color="#ffe099"/>
+      <stop offset=".36" stop-color="#ffb84b"/>
+      <stop offset=".76" stop-color="#e37625"/>
+      <stop offset="1" stop-color="#ae4717"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#sea)"/>
-  <!-- Island tile -->
-  <rect x="20" y="72" width="88" height="36" rx="10" fill="#b68652"/>
-  <rect x="20" y="64" width="88" height="32" rx="10" fill="#eac798"/>
-  <!-- Glowing grill -->
-  <rect x="34" y="70" width="60" height="18" rx="5" fill="#ff5a12"/>
-  <path d="M44 70v18M56 70v18M68 70v18M80 70v18" stroke="#262930" stroke-width="4"/>
-  <!-- Plump grilled sausage -->
-  <g transform="rotate(-14 64 52)">
-    <rect x="22" y="34" width="84" height="34" rx="17" fill="url(#wurst)" stroke="#5c2108" stroke-width="4"/>
-    <path d="M44 37l-5 28M62 37l-5 28M80 37l-5 28" stroke="#4a1a07" stroke-width="5" stroke-linecap="round"/>
-    <ellipse cx="44" cy="43" rx="14" ry="4" fill="rgba(255,230,190,0.45)"/>
+  <rect x="1" y="1" width="126" height="126" rx="28" fill="#20110b"/>
+  <rect x="4" y="4" width="120" height="120" rx="25" fill="url(#oak)" stroke="#b17a48" stroke-width="2"/>
+  <path d="M15 33c23-4 38 3 57 1s30-5 41-3M12 46c21 5 32-2 52 0s39 3 52-2M11 79c21-5 36 2 52 1s38-4 54-1M16 94c18 4 30-4 47-1s33 3 49-1"
+        fill="none" stroke="#b47846" stroke-opacity=".28" stroke-width="2"/>
+
+  <rect x="20" y="23" width="88" height="82" rx="16" fill="#291a17" stroke="#935833" stroke-width="2"/>
+  <rect x="24" y="27" width="80" height="74" rx="13" fill="url(#coals)"/>
+  <path d="M31 85l5-5 8 3-3 8zm17 5 7-7 9 4 1 8zm24-7 9-5 9 6-3 9-12 1zm17-6 7-7 5 6-4 7z"
+        fill="#ffbb3d"/>
+  <path d="M36 32v64m14-66v70m14-70v70m14-70v70m14-68v64"
+        fill="none" stroke="#302a2a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 89h68" stroke="#302a2a" stroke-width="5" stroke-linecap="round"/>
+
+  <g transform="rotate(-26 64 63)">
+    <rect x="19" y="49" width="90" height="33" rx="16.5" fill="#211010" opacity=".65"/>
+    <rect x="19" y="45" width="90" height="33" rx="16.5" fill="url(#brat)" stroke="#662c16" stroke-width="3"/>
+    <path d="M47 53q-4 6-1 16m17-17q-4 7-1 17m17-16q-4 6-1 15m16-13q-3 6-1 11"
+          fill="none" stroke="#6e3119" stroke-width="5" stroke-linecap="round"/>
+    <path d="M27 57q5-8 13-7" fill="none" stroke="#fff0b9" stroke-width="3" stroke-linecap="round"/>
   </g>
+
+  <rect x="35" y="6" width="58" height="15" rx="4" fill="#0877bb"/>
+  <rect x="35" y="107" width="58" height="15" rx="4" fill="#0877bb"/>
+  <path id="lozenges" d="m40 14 8-7 8 7-8 7zm16 0 8-7 8 7-8 7zm16 0 8-7 8 7-8 7z" fill="#fff5df"/>
+  <use href="#lozenges" transform="translate(0 101)"/>
 </svg>

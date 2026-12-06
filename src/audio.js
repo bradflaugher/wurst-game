@@ -67,6 +67,50 @@ class SoundEngine {
     osc.stop(now + 0.065);
   }
 
+  playPatronBump(isMaid) {
+    const ctx = this._ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Inharmonic resonances give the stein a glassy attack and a short ring.
+    for (const [frequency, volume, decay] of [[1180, 0.06, 0.13], [2070, 0.04, 0.08], [3640, 0.025, 0.04]]) {
+      const tone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      tone.frequency.value = frequency;
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+      tone.connect(gain).connect(ctx.destination);
+      tone.start(now);
+      tone.stop(now + decay);
+    }
+
+    const pitch = isMaid ? 335 : 145;
+    for (const [delay, rise, volume] of [[0.04, 1.30, 0.20], [0.15, 1.10, 0.13]]) {
+      const start = now + delay;
+      const voice = ctx.createOscillator();
+      voice.type = 'sawtooth';
+      voice.frequency.setValueAtTime(pitch, start);
+      voice.frequency.exponentialRampToValueAtTime(pitch * rise, start + 0.025);
+      voice.frequency.exponentialRampToValueAtTime(pitch * 0.82, start + 0.105);
+
+      const envelope = ctx.createGain();
+      envelope.gain.setValueAtTime(0.001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+      envelope.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+      envelope.connect(ctx.destination);
+      for (const [from, to, q] of isMaid ? [[650, 480, 4], [1650, 2100, 7]] : [[540, 350, 4], [1150, 800, 6]]) {
+        const formant = ctx.createBiquadFilter();
+        formant.type = 'bandpass';
+        formant.Q.value = q;
+        formant.frequency.setValueAtTime(from, start);
+        formant.frequency.exponentialRampToValueAtTime(to, start + 0.1);
+        voice.connect(formant).connect(envelope);
+      }
+      voice.start(start);
+      voice.stop(start + 0.115);
+    }
+  }
+
   playRoll() {
     const ctx = this._ensure();
     if (!ctx) return;

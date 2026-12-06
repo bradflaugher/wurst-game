@@ -120,6 +120,63 @@ test('the renderer builds separate cooked faces and fits the Footlong overhang',
   }
 });
 
+test('the Bratwurst and Footlong have flush open joins, continuous shading, and rounded outer caps', () => {
+  const renderer = Object.create(WurstRenderer.prototype);
+  renderer.boardCenter = new Vector3();
+  renderer.sausageMats = [RAW, COOKED, BURNT].map(() => new MeshStandardMaterial());
+
+  for (const length of [2, 3]) {
+    const sausage = { x: 0, y: 0, orient: 'H', segments: rawSegments(length) };
+    const entry = renderer._createSausageMesh(sausage);
+    assert.equal(entry.pivot.children.length, length * 2);
+    assert.equal(entry.radius, length === 2 ? 0.305 : 0.18);
+    for (const side of ['top', 'bottom']) {
+      for (const [i, slice] of entry.segments.entries()) {
+        const { position } = slice[side].geometry.attributes;
+        for (let vertex = 0; vertex < position.count; vertex++) {
+          const x = position.getX(vertex);
+          const radial = Math.hypot(position.getY(vertex), position.getZ(vertex));
+          const onCap = (i === 0 && x < 0) || (i === length - 1 && x > 0);
+          if (onCap) assert.ok(radial <= entry.radius + 1e-6);
+          else assert.ok(Math.abs(radial - entry.radius) < 1e-6);
+        }
+      }
+
+      const ring = (mesh, x) => {
+        const { position, normal, uv } = mesh.geometry.attributes;
+        const vertices = [];
+        for (let i = 0; i < position.count; i++) {
+          if (position.getX(i) !== x) continue;
+          assert.ok(Math.abs(Math.hypot(position.getY(i), position.getZ(i)) - entry.radius) < 1e-6);
+          assert.equal(normal.getX(i), 0);
+          vertices.push([position.getY(i), position.getZ(i), normal.getY(i), normal.getZ(i), uv.getX(i), uv.getY(i)]);
+        }
+        assert.ok(vertices.length > 2);
+        return vertices;
+      };
+      for (let i = 1; i < length; i++) {
+        assert.deepEqual(ring(entry.segments[i - 1][side], 0.5), ring(entry.segments[i][side], -0.5));
+      }
+
+      for (const [slice, sign] of [[entry.segments[0], -1], [entry.segments.at(-1), 1]]) {
+        const geo = slice[side].geometry;
+        geo.computeBoundingBox();
+        const pole = sign < 0 ? geo.boundingBox.min.x : geo.boundingBox.max.x;
+        const { position, normal } = geo.attributes;
+        assert.ok(Math.abs(pole) < 0.5);
+        for (let i = 0; i < position.count; i++) {
+          if (position.getX(i) !== pole) continue;
+          assert.equal(Math.hypot(position.getY(i), position.getZ(i)), 0);
+          assert.equal(normal.getX(i), sign);
+        }
+      }
+    }
+  }
+
+  const weenie = renderer._createSausageMesh({ x: 0, y: 0, orient: 'H', segments: rawSegments(1) });
+  assert.equal(weenie.pivot.children.filter((mesh) => mesh.geometry.type === 'TorusGeometry').length, 2);
+});
+
 test('Smokie rolls use the travel axis and butter skids stay upright', () => {
   const renderer = Object.create(WurstRenderer.prototype);
   renderer.boardCenter = new Vector3();
@@ -151,7 +208,7 @@ test('Smokie rolls use the travel axis and butter skids stay upright', () => {
   }
 });
 
-test('both patron costumes and their swaying steins stay inside their obstacle tiles', () => {
+test('both patrons stand directly on the deck and stay inside their obstacle tiles at idle', () => {
   const renderer = Object.create(WurstRenderer.prototype);
   renderer.boardGroup = new Group();
   renderer.boardCenter = new Vector3(2.5, 0, 2.5);
@@ -166,6 +223,10 @@ test('both patron costumes and their swaying steins stay inside their obstacle t
   for (const [index, { rig, maid }] of renderer.patrons.entries()) {
     assert.equal(maid, (index % 6 + Math.floor(index / 6)) % 2 === 1);
     const root = rig.parent;
+    assert.deepEqual(root.children, [rig]);
+    const shoes = rig.children.slice(0, 4).filter((part) => Math.abs(new Box3().setFromObject(part, true).min.y) < 1e-6);
+    assert.equal(shoes.length, 2);
+    assert.ok(shoes.every((shoe) => shoe.geometry.type === 'BoxGeometry'));
     for (const tilt of maid ? [-0.026, 0.026] : [-0.067, 0.067]) {
       rig.rotation.z = tilt;
       const { min, max } = new Box3().setFromObject(root, true);
@@ -173,6 +234,39 @@ test('both patron costumes and their swaying steins stay inside their obstacle t
       assert.ok(min.z >= root.position.z - 0.5 && max.z <= root.position.z + 0.5);
     }
   }
+});
+
+test('only the bumped patron jumps and wobbles, and its speech anchor follows it', () => {
+  const renderer = Object.create(WurstRenderer.prototype);
+  renderer.boardGroup = new Group();
+  renderer.boardCenter = new Vector3(0.5, 0, 0);
+  renderer.theme = THEMES.cove;
+  renderer.themeId = 'cove';
+  renderer.steelTexture = null;
+  renderer.steelEnvironment = null;
+  renderer._decorateMeadow = () => {};
+  renderer._buildBoard({ width: 2, height: 1, grid: [[WALL, WALL]] });
+
+  renderer.camera = new PerspectiveCamera(36, 2, 0.1, 160);
+  renderer.camera.position.set(-0.5, 1.5, 4);
+  renderer.camera.lookAt(-0.5, 1.5, 0);
+  renderer.canvas = { getBoundingClientRect: () => ({ left: 20, top: 40, width: 400, height: 200 }) };
+  const [tipsy, maid] = renderer.patrons;
+  const start = renderer.projectWorldToScreen(0, 0, 1.5);
+  assert.deepEqual(start, { x: 220, y: 140 });
+
+  assert.strictEqual(renderer.animatePatronBump(0, 0), tipsy);
+  assert.equal(maid.bumpStarted, -Infinity);
+  const t = tipsy.bumpStarted + 0.14;
+  renderer._updatePatrons(t, t);
+  assert.ok(tipsy.rig.position.y > 0.17);
+  assert.ok(Math.abs(tipsy.steins[0].rotation.x) > 0.1);
+  assert.equal(maid.steins[0].rotation.x, 0);
+  assert.ok(renderer.projectWorldToScreen(0, 0, 1.5).y < start.y);
+  renderer._updatePatrons(t, 0);
+  assert.deepEqual(renderer.projectWorldToScreen(0, 0, 1.5), start);
+  renderer._updatePatrons(t + 1, t + 1);
+  assert.equal(tipsy.steins[0].rotation.x, 0);
 });
 
 test('a dropped sausage tumbles to the grass and can be restored by Undo', () => {
