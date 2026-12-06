@@ -1,9 +1,21 @@
 // Standard Web Gamepad mapping. Unmapped devices have no portable button order.
 const PRESS_DEADZONE = 0.55;
 const RELEASE_DEADZONE = 0.38;
+const CAMERA_DEADZONE = 0.18;
 const REPEAT_DELAY = 260;
 const REPEAT_INTERVAL = 155;
 const DPAD = ['up', 'down', 'left', 'right'];
+
+function rightStickVector(pad) {
+  const rx = Number(pad.axes?.[2]) || 0;
+  const ry = Number(pad.axes?.[3]) || 0;
+  const mag = Math.hypot(rx, ry);
+  if (mag < CAMERA_DEADZONE) return null;
+  const scaled = (Math.min(1, mag) - CAMERA_DEADZONE) / (1 - CAMERA_DEADZONE);
+  // Gentle precision near center, brisk orbit at full deflection.
+  const curved = scaled * (0.35 + 0.65 * scaled);
+  return { x: (rx / mag) * curved, y: (ry / mag) * curved };
+}
 
 function stickDirection(pad, previous) {
   const [x = 0, y = 0] = pad.axes;
@@ -28,11 +40,15 @@ export function createGamepadController(handlers) {
     [5, () => handlers.onRotate?.(1)],
     [8, handlers.onHelp],
     [9, handlers.onMenu],
+    [11, handlers.onCameraReset],
   ];
   let rafId = null;
+  let lastNow = null;
 
   function poll(now) {
     rafId = requestAnimationFrame(poll);
+    const dt = lastNow === null ? 1 / 60 : Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+    lastNow = now;
     if (document.hidden) return;
     let pads;
     try {
@@ -76,16 +92,25 @@ export function createGamepadController(handlers) {
         state.repeatAt = now + (changed || acted ? REPEAT_DELAY : REPEAT_INTERVAL);
         if (!acted) handlers.onMove?.(dir);
       }
+
+      const cam = rightStickVector(pad);
+      if (!acted && cam && dt > 0) {
+        handlers.onCameraOrbit?.(cam.x, cam.y, dt);
+      }
     }
   }
 
   function start() {
-    if (rafId === null) rafId = requestAnimationFrame(poll);
+    if (rafId === null) {
+      lastNow = null;
+      rafId = requestAnimationFrame(poll);
+    }
   }
 
   function stop() {
     if (rafId !== null) cancelAnimationFrame(rafId);
     rafId = null;
+    lastNow = null;
     padStates.clear();
   }
 
