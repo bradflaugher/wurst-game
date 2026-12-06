@@ -18,7 +18,8 @@ const ICONS = {
   arrowDown: '<path stroke-width="3" d="m5.5 9.5 6.5 6 6.5-6"/>',
   arrowLeft: '<path stroke-width="3" d="m14.5 5.5-6 6.5 6 6.5"/>',
   arrowRight: '<path stroke-width="3" d="m9.5 5.5 6 6.5-6 6.5"/>',
-  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 2v4m-4 2h8"/><path fill="var(--hot, currentColor)" stroke="none" d="m12 5.5 1 2 2.2.3-1.6 1.6.4 2.1-2-1-2 1 .4-2.1L8.8 7.8l2.2-.3Z"/>',
+  stein: '<path d="M16.5 10h2.2a2 2 0 0 1 2 2v2.5a3 3 0 0 1-3 3H16"/><path fill="#dc8b25" d="M5 8h12l-.8 11a2 2 0 0 1-2 2H7.8a2 2 0 0 1-2-2Z"/><path stroke="#fff0b1" d="M9 12v5m4-5v5"/><path fill="#fff2d5" stroke="#fff2d5" d="M5 8a2.9 2.9 0 0 1 3.7-3.6 3.1 3.1 0 0 1 5.2-.7 3 3 0 0 1 3.9 3.6l-.5 2.9h-2V8.7H5Z"/>',
+  pretzel: '<path stroke-width="4.2" d="M7.3 17.2 16 7.1c2.4-2.7 6.9-.3 5.7 3.2-1.4 4-5.1 8.1-9.7 8.1s-8.3-4.1-9.7-8.1C1.1 6.8 5.6 4.4 8 7.1l8.7 10.1"/><path stroke="#fff0cf" stroke-width="1.3" d="m5.2 8.8.8-.4m12.7.4.8.4m-7.9 2.7.8-.6"/>',
 };
 
 export function icon(name) {

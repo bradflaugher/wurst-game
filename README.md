@@ -3,10 +3,10 @@
 **[wurstgame.win](https://wurstgame.win/)**
 
 <p align="center">
-  <img src="docs/gameplay.gif" width="100%" alt="Wurst Game gameplay: a chunky 3D chef with an oversized toque and two-pronged BBQ fork rolling and sliding sausages across glowing charcoal grills on a floating island.">
+  <img src="docs/gameplay.gif" width="100%" alt="Wurst Game gameplay: a chunky 3D chef in a Bavarian neckerchief rolling and sliding sausages across a brushed stainless-steel grill table in a sunny Munich meadow while tipsy lederhosen patrons and beer maids hold foamy steins.">
 </p>
 
-A sizzling 3D island grilling puzzle playable right in the browser at **[wurstgame.win](https://wurstgame.win)**.
+A sizzling 3D Bavarian Oktoberfest grilling puzzle playable right in the browser at **[wurstgame.win](https://wurstgame.win)**.
 
 Zero build step, zero external network requests, vendored Three.js, procedural WebAudio sound effects, and a built-in solver powering verified puzzles plus a Daily Grill Challenge.
 

@@ -81,7 +81,7 @@ function applyTheme(themeId) {
   document.documentElement.setAttribute('data-theme', valid);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', valid === 'biergarten' ? '#1e2845' : valid === 'frost' ? '#3a8ac0' : '#1b9ce0');
+    meta.setAttribute('content', '#' + THEMES[valid].sky.toString(16).padStart(6, '0'));
   }
   renderer.setTheme(valid);
   writeSave(save);
@@ -237,6 +237,7 @@ function countSearedSides(state) {
 function updateHUD() {
   if (!currentLevel || !currentState) return;
 
+  $('hud-level').classList.toggle('stat-v-compact', mode === 'seed' || mode === 'daily');
   if (mode === 'daily') {
     $('hud-level-k').textContent = 'Daily';
     $('hud-level').textContent = dailyDate.slice(5);
@@ -272,7 +273,7 @@ function updateHUD() {
 function loadPuzzle(seed, difficulty, opts = null) {
   const level = generateLevel(seed, difficulty, opts);
   if (!level) {
-    const message = 'No solvable island found. Try again or change the grill settings.';
+    const message = 'No solvable grill found. Try again or change the grill settings.';
     if (activeModal?.id === 'modal-difficulty') $('custom-status').textContent = message;
     else showToast(message, 'hint', 3500);
     return;
@@ -331,6 +332,7 @@ function updateUrlParams(params) {
 }
 
 // --- Gameplay Actions ---
+const droppedMessage = 'Dropped in the grass! Undo (Z) or Reset (R).';
 function handleMoveScreenDir(screenDir) {
   if (activeModal) return;
   if (!currentState) return;
@@ -338,7 +340,7 @@ function handleMoveScreenDir(screenDir) {
   if (currentState.status === 'lost') {
     showToast(
       currentState.lossReason === 'water'
-        ? 'Splash! Press Z to undo or R to reset'
+        ? droppedMessage
         : 'Burnt! Press Z to undo or R to reset',
       'danger',
       3500
@@ -370,7 +372,7 @@ function handleMoveScreenDir(screenDir) {
   // Audio feedback
   const ev = res.events;
   if (ev.splashes.length > 0) {
-    sound.playSplash();
+    sound.playDrop();
   } else if (ev.burns.length > 0) {
     sound.playBurn();
   } else if (ev.sizzles.length > 0) {
@@ -389,7 +391,7 @@ function handleMoveScreenDir(screenDir) {
   if (currentState.status === 'lost') {
     stopHeldMove();
     if (currentState.lossReason === 'water') {
-      showToast('Splash! Sausage fell in the sea — press Z to undo or R to reset', 'danger', 5000);
+      showToast(droppedMessage, 'danger', 5000);
     } else {
       showToast('Burnt! Press Z to undo or R to reset', 'danger', 5000);
     }
@@ -440,7 +442,7 @@ function handleHint() {
   if (hint.action === 'undo') {
     const why =
       hint.reason === 'water'
-        ? 'Sausage splashed'
+        ? 'Sausage dropped in the grass'
         : hint.reason === 'burnt'
         ? 'Sausage burnt'
         : 'Dead end reached';
@@ -473,7 +475,7 @@ function onVictory() {
   if (moves <= par) medal = 'Master Griller';
   else if (moves <= par + 4) medal = 'Sizzle Chef';
 
-  $('vic-title').textContent = mode === 'daily' ? `Daily Grill ${dailyDate}` : 'Sizzling Perfection!';
+  $('vic-title').textContent = mode === 'daily' ? `Daily Grill ${dailyDate}` : 'Prost! Perfectly Seared';
   $('vic-medal').textContent = medal;
   $('vic-moves').textContent = String(moves);
   $('vic-par').textContent = String(par);
@@ -591,7 +593,7 @@ function wireEvents() {
     const doneMoves = save.dailyDone[today];
     $('daily-status').textContent = doneMoves
       ? `Completed today in ${doneMoves} moves! Replay anytime or share your score.`
-      : 'Fresh off the charcoal — everyone gets the exact same Frankfurter island today.';
+      : 'Fresh off the charcoal — everyone gets the same Frankfurter grill today.';
     $('daily-streak').textContent = String(save.streak);
     $('daily-solved').textContent = String(save.totalSolved);
     openModal('modal-daily');

@@ -167,36 +167,32 @@ class SoundEngine {
     osc.stop(now + 0.38);
   }
 
-  playSplash() {
+  playDrop() {
     const ctx = this._ensure();
     if (!ctx) return;
-    const now = ctx.currentTime;
-    // Plop tone
+    const now = ctx.currentTime + 0.43;
     const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(340, now);
-    osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
-    osc.frequency.exponentialRampToValueAtTime(480, now + 0.22);
-    og.gain.setValueAtTime(0.14, now);
-    og.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-    osc.connect(og).connect(ctx.destination);
+    const thud = ctx.createGain();
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.10);
+    thud.gain.setValueAtTime(0.13, now);
+    thud.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(thud).connect(ctx.destination);
     osc.start(now);
-    osc.stop(now + 0.28);
+    osc.stop(now + 0.16);
 
-    // Watery burst
     const src = ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(1100, now);
-    bp.frequency.exponentialRampToValueAtTime(380, now + 0.32);
-    const ng = ctx.createGain();
-    ng.gain.setValueAtTime(0.15, now + 0.03);
-    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-    src.connect(bp).connect(ng).connect(ctx.destination);
-    src.start(now + 0.03);
-    src.stop(now + 0.38);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(490, now);
+    filter.frequency.exponentialRampToValueAtTime(200, now + 0.13);
+    const grass = ctx.createGain();
+    grass.gain.setValueAtTime(0.11, now);
+    grass.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    src.connect(filter).connect(grass).connect(ctx.destination);
+    src.start(now);
+    src.stop(now + 0.17);
   }
 
   playBlocked() {

@@ -43,6 +43,8 @@ test('all shipped static assets and vendored Three.js files exist', () => {
     'vendor/three/three.module.min.js',
     'vendor/three/three.core.min.js',
     'vendor/three/LICENSE',
+    'src/fonts/germania-one-latin-400-normal.woff2',
+    'src/fonts/OFL-GermaniaOne.txt',
     'favicon.svg',
     'favicon.ico',
     'favicon-32x32.png',
@@ -86,4 +88,12 @@ test('canonical URL, social preview, and manifest match their shipped assets', (
   for (const entry of manifest.icons.filter((icon) => icon.type === 'image/png')) {
     assert.equal(pngDimensions(entry.src), entry.sizes);
   }
+});
+
+test('Germania One is preloaded from the same local font used by the tavern HUD', () => {
+  const preload = html.match(/<link rel="preload" href="([^"]+)" as="font" type="font\/woff2" crossorigin>/)[1];
+  const css = read('src/style.css');
+  assert.match(css, /@font-face\s*\{[^}]*font-family: 'Germania One'/);
+  const cssPath = css.match(/src: url\('([^']+\.woff2)'\)/)[1];
+  assert.equal(new URL(preload, root).href, new URL(cssPath, new URL('src/style.css', root)).href);
 });
