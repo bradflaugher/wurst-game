@@ -75,6 +75,12 @@ const moveKeys = {
 const canvas = $('game-canvas');
 const renderer = new WurstRenderer(canvas, save.theme);
 
+const THEME_ICONS = {
+  cove: 'themeSun',
+  biergarten: 'themeMoon',
+  frost: 'themeFrost',
+};
+
 function applyTheme(themeId) {
   const valid = THEMES[themeId] ? themeId : 'cove';
   save.theme = valid;
@@ -83,6 +89,10 @@ function applyTheme(themeId) {
   if (meta) {
     meta.setAttribute('content', '#' + THEMES[valid].sky.toString(16).padStart(6, '0'));
   }
+  const themeBtn = $('btn-theme');
+  themeBtn.innerHTML = icon(THEME_ICONS[valid] || 'themeSun');
+  themeBtn.title = `Theme: ${THEMES[valid].name} (T)`;
+  themeBtn.setAttribute('aria-label', `Switch theme (current: ${THEMES[valid].name})`);
   renderer.setTheme(valid);
   writeSave(save);
 }
