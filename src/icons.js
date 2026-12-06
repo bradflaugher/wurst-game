@@ -11,6 +11,8 @@ const ICONS = {
   themeFrost: '<path stroke-width="1.8" d="M12 2.5v19M3.8 7.25l16.4 9.5m0-9.5-16.4 9.5"/><path stroke="var(--accent, currentColor)" stroke-width="1.7" d="m9.5 4.8 2.5 2.2 2.5-2.2m-5 14.4 2.5-2.2 2.5 2.2M4.5 10.6l3.1-.8-.8-3.1m12.7 6.7-3.1.8.8 3.1m0-10.6-.8 3.1 3.1.8M4.5 13.4l3.1.8-.8 3.1"/><circle cx="12" cy="12" r="1.8" fill="var(--accent, currentColor)" stroke="none"/>',
   soundOn: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="M16 9a4.3 4.3 0 0 1 0 6m2.6-9a8.5 8.5 0 0 1 0 12"/>',
   soundOff: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="m16 9 5.5 6m0-6L16 15"/>',
+  fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  fullscreenExit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   rotate: '<path d="M3 14a9 9 0 0 1 16-6l1.5 2.5m0-5v5h-5"/><path stroke="var(--accent, currentColor)" d="m12 10 8 6-8 5-8-5 8-6Z"/>',
   undo: '<path stroke-width="2.4" d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-3"/>',
   reset: '<path stroke-width="2.4" d="M3.5 5v5h5m-5 0a8.5 8.5 0 1 1 1.8 8"/>',

@@ -759,7 +759,7 @@ button, summary { touch-action: manipulation; }
 
 button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
 
-@media (max-width: 1259px) {
+@media (max-width: 1379px) {
   .btn-lbl { display: none; }
   .icon-btn { padding-inline: 0; }
 }
@@ -786,7 +786,7 @@ button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
   .brand-mark { width: clamp(27px, 8vw, 36px); height: clamp(27px, 8vw, 36px); }
   .brand-mark .hud-icon { width: 84%; height: 84%; }
   .action-cluster { gap: 1px; padding: 2px; border-radius: 12px; }
-  .icon-btn { min-width: clamp(29px, 10vw, 44px); }
+  .icon-btn { min-width: clamp(28px, 8.5vw, 42px); }
   .icon-btn .hud-icon { width: 18px; height: 18px; }
   .scoreboard { padding-inline: 2px; }
   .stat { padding-inline: 2px; }

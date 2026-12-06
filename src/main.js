@@ -646,11 +646,56 @@ function fitViewport() {
   }
 }
 
+function canFullscreen() {
+  const alreadyNativeFs =
+    window.matchMedia?.('(display-mode: fullscreen)').matches ||
+    window.navigator?.standalone === true;
+  if (alreadyNativeFs) return false;
+  const el = document.documentElement;
+  if (!el.requestFullscreen && !el.webkitRequestFullscreen) return false;
+  if (typeof document.fullscreenEnabled === 'boolean') return document.fullscreenEnabled;
+  if (typeof document.webkitFullscreenEnabled === 'boolean') return document.webkitFullscreenEnabled;
+  return true;
+}
+
+function isFullscreen() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function syncFullscreen() {
+  const btn = $('btn-fullscreen');
+  if (!btn) return;
+  const supported = canFullscreen();
+  btn.classList.toggle('hidden', !supported);
+  if (!supported) return;
+  const active = isFullscreen();
+  btn.innerHTML = icon(active ? 'fullscreenExit' : 'fullscreen');
+  btn.setAttribute('aria-pressed', String(active));
+  btn.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+  btn.title = active ? 'Exit Fullscreen (F)' : 'Toggle Fullscreen (F)';
+}
+
 async function toggleFullscreen() {
+  if (!canFullscreen()) {
+    showToast('Fullscreen is unavailable in this browser');
+    return;
+  }
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else if (document.fullscreenEnabled) await $('app').requestFullscreen();
-    else showToast('Fullscreen is unavailable in this browser');
+    if (isFullscreen()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) await exit.call(document);
+    } else {
+      const el = document.documentElement;
+      if (el.requestFullscreen) {
+        try {
+          await el.requestFullscreen({ navigationUI: 'hide' });
+        } catch {
+          await el.requestFullscreen();
+        }
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      }
+    }
   } catch {
     showToast('Fullscreen is unavailable in this browser');
   }
@@ -698,6 +743,15 @@ function wireEvents() {
     applyMute(!save.muted);
     showToast(save.muted ? 'Sound muted' : 'Sound on', '', 1400);
   });
+
+  $('btn-fullscreen')?.addEventListener('click', toggleFullscreen);
+  const onFsChange = () => {
+    syncFullscreen();
+    fitViewport();
+    setTimeout(fitViewport, 150);
+  };
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
 
   // Stage & dock buttons
   $('btn-rotate').addEventListener('click', () => renderer.rotateCamera(1));
@@ -894,6 +948,7 @@ function boot() {
   hydrateIcons();
   applyTheme(save.theme);
   applyMute(save.muted);
+  syncFullscreen();
   wireEvents();
 
   const params = new URLSearchParams(window.location.search);
