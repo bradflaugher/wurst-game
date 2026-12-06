@@ -826,3 +826,7 @@ button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; }
 }
+
+.credit-links { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--muted); text-align: center; }
+.credit-links a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.credit-links a:hover { color: var(--ink); }
