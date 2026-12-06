@@ -286,15 +286,7 @@ button, summary { touch-action: manipulation; }
 
 .btn-lbl { font-size: 11px; }
 .icon-btn > .hud-icon, .icon-btn > [data-icon] { color: var(--muted); }
-
-.icon-btn-accent {
-  border: 1px solid var(--edge);
-  color: var(--ink);
-  background: var(--wash);
-  box-shadow: var(--bevel);
-}
-
-.icon-btn-accent > [data-icon] { color: var(--accent); }
+.icon-btn:hover > .hud-icon, .icon-btn:hover > [data-icon] { color: var(--accent); }
 
 #btn-help { margin-left: 5px; }
 #btn-help::before {
@@ -764,7 +756,7 @@ button, summary { touch-action: manipulation; }
     color: var(--ink);
   }
 
-  .icon-btn-accent:hover, #btn-next:hover, .primary-btn:hover { box-shadow: var(--bevel), var(--heat-glow); }
+  #btn-next:hover, .primary-btn:hover { box-shadow: var(--bevel), var(--heat-glow); }
 }
 
 button:not(:disabled, .dpad-btn):active { transform: translateY(1px); }
