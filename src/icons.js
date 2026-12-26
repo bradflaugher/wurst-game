@@ -13,7 +13,7 @@ const ICONS = {
   soundOff: '<path fill="currentColor" stroke="none" d="M11.5 3.8 6 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l5.5 4.2A1 1 0 0 0 13 19.4V4.6a1 1 0 0 0-1.5-.8Z"/><path d="m16 9 5.5 6m0-6L16 15"/>',
   fullscreen: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   fullscreenExit: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
-  rotate: '<path d="M3 14a9 9 0 0 1 16-6l1.5 2.5m0-5v5h-5"/><path stroke="var(--accent, currentColor)" d="m12 10 8 6-8 5-8-5 8-6Z"/>',
+  rotate: '<rect x="4.5" y="3" width="10" height="8" rx="2" fill="currentColor" stroke-width="1.6"/><path fill="currentColor" stroke-width="1.6" d="m17.3 7 3-2.2v4.4Z"/><path stroke="var(--accent, currentColor)" stroke-width="2.2" d="M3.3 13.3C2.4 14 2 14.7 2 15.4c0 2.3 4 4 9.5 4h3.3m-2.8-3.1 3.1 3.1-3.1 3.1M20.7 13.3c.9.7 1.3 1.4 1.3 2.1 0 1.1-.8 2.1-2.3 2.8"/>',
   undo: '<path stroke-width="2.4" d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-3"/>',
   reset: '<path stroke-width="2.4" d="M3.5 5v5h5m-5 0a8.5 8.5 0 1 1 1.8 8"/>',
   next: '<path stroke-width="2.4" d="M3.5 12h15m-6-6 6 6-6 6m8.5-12v12"/>',
